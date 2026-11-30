@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-navy: var(--ks-navy);
+  --color-navy-hover: var(--ks-navy-hover);
+  --color-green: var(--ks-green);
+  --color-green-strong: var(--ks-green-strong);
+  --color-green-soft: var(--ks-green-soft);
+  --color-canvas: var(--ks-canvas);
+  --color-surface: var(--ks-surface);
+  --color-line: var(--ks-line);
+  --color-ink: var(--ks-ink);
+  --color-muted: var(--ks-muted);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--ks-canvas);
+  color: var(--ks-ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}

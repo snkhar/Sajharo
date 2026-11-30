@@ -1,0 +1,23 @@
+{
+  "name": "kaamsathi",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @kaamsathi/web",
+    "dev:web": "npm run dev -w @kaamsathi/web",
+    "dev:mobile": "npm run start -w @kaamsathi/mobile",
+    "lint": "npm run lint -w @kaamsathi/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}
