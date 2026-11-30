@@ -1,23 +1,25 @@
+import { activeDesign } from "../design/active";
+
 export const colors = {
-  primary: "#0B1F3A",
-  primaryHover: "#12325C",
-  secondary: "#1F9D55",
-  secondaryStrong: "#157347",
-  secondarySoft: "#E7F6EE",
-  background: "#FFFFFF",
-  backgroundMuted: "#F5F7FA",
-  surface: "#FFFFFF",
-  border: "#E6EAF0",
-  text: "#122033",
-  textMuted: "#5C6B7A",
-  onPrimary: "#FFFFFF",
-  onPrimaryMuted: "#D5DDE8",
-  onSecondary: "#FFFFFF",
+  primary: activeDesign.colors.primary,
+  primaryHover: activeDesign.colors.primaryHover,
+  secondary: activeDesign.colors.secondary,
+  secondaryStrong: activeDesign.colors.accentStrong,
+  secondarySoft: activeDesign.colors.successSoft,
+  background: activeDesign.colors.surface,
+  backgroundMuted: activeDesign.colors.pageBackground,
+  surface: activeDesign.colors.surface,
+  border: activeDesign.colors.border,
+  text: activeDesign.colors.pageText,
+  textMuted: activeDesign.colors.pageTextMuted,
+  onPrimary: activeDesign.colors.heroText,
+  onPrimaryMuted: activeDesign.colors.heroTextMuted,
+  onSecondary: activeDesign.colors.onAccent,
 } as const;
 
 export const palette = [
   { name: "Deep Navy Blue", token: "primary", value: colors.primary },
-  { name: "Fresh Green", token: "secondary", value: colors.secondary },
-  { name: "White", token: "background", value: colors.background },
-  { name: "Light Gray", token: "backgroundMuted", value: colors.backgroundMuted },
+  { name: "Fresh Green", token: "accent", value: activeDesign.colors.accent },
+  { name: "White", token: "surface", value: colors.surface },
+  { name: "Light Gray", token: "pageBackground", value: colors.backgroundMuted },
 ] as const;

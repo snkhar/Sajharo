@@ -97,15 +97,13 @@ Windows can develop and bundle the iOS app, but it cannot launch the iOS Simulat
 
 ## Design system
 
-Brand tokens live in `packages/shared` and are used by both apps.
+The homepage reads one active preset. Change `activeDesignPresetId` in `packages/shared/src/design/active.ts`.
 
-- Primary: Deep Navy Blue, `#0B1F3A`
-- Secondary: Fresh Green, `#1F9D55`
-- Background: White `#FFFFFF` and Light Gray `#F5F7FA`
-- Web font: Geist, loaded by Next.js
-- Mobile font: the platform system font, at the shared size scale
+- `futuristic` — KaamSathi Futuristic, the default. Deep navy hero, fresh green accent, glass category cards.
+- `minimal` — KaamSathi Minimal, a light and flatter layout.
+- `premium-light` — KaamSathi Premium Light, warm light surfaces with a navy footer.
 
-`secondaryStrong` (`#157347`) is the green used for text and small labels so the fresh green stays readable on white.
+Tokens, section order, hero layout, motion, and component styles live in `packages/shared/src/design`. The web app turns the active preset into CSS variables. Homepage copy lives in `apps/web/src/content/home.ts`. The same token object is available to the React Native app through `@kaamsathi/shared`.
 
 ## Backend
 

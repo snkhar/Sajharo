@@ -1,22 +1,28 @@
+import { activeDesign } from "../design/active";
+
+function nearestWeight(value: number): "400" | "500" | "600" | "700" {
+  if (value >= 700) {
+    return "700";
+  }
+
+  if (value >= 600) {
+    return "600";
+  }
+
+  if (value >= 500) {
+    return "500";
+  }
+
+  return "400";
+}
+
 export const typography = {
-  fontSize: {
-    xs: 12,
-    sm: 14,
-    md: 16,
-    lg: 18,
-    xl: 24,
-    xxl: 36,
-    display: 48,
-  },
-  lineHeight: {
-    tight: 1.2,
-    normal: 1.5,
-    relaxed: 1.7,
-  },
+  fontSize: activeDesign.typography.size,
+  lineHeight: activeDesign.typography.lineHeight,
   fontWeight: {
-    regular: "400",
-    medium: "500",
-    semibold: "600",
-    bold: "700",
+    regular: nearestWeight(activeDesign.typography.weight.regular),
+    medium: nearestWeight(activeDesign.typography.weight.medium),
+    semibold: nearestWeight(activeDesign.typography.weight.semibold),
+    bold: nearestWeight(activeDesign.typography.weight.bold),
   },
 } as const;

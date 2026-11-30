@@ -1,6 +1,8 @@
+import { activeDesign } from "../design/active";
+
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  pill: 999,
+  sm: activeDesign.radius.sm,
+  md: activeDesign.radius.md,
+  lg: activeDesign.radius.lg,
+  pill: activeDesign.radius.pill,
 } as const;

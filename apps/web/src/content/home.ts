@@ -1,0 +1,172 @@
+import type { HomeContent } from "@kaamsathi/shared";
+
+const services = [
+  { id: "plumbing", label: "Plumbing", icon: "plumbing", image: "categoryPlumbing" },
+  { id: "electrical", label: "Electrical", icon: "electrical", image: "categoryElectrical" },
+  { id: "cleaning", label: "Cleaning", icon: "cleaning", image: "categoryCleaning" },
+  { id: "carpentry", label: "Carpentry", icon: "carpentry", image: "categoryCarpentry" },
+  { id: "painting", label: "Painting", icon: "painting", image: "categoryPainting" },
+  { id: "appliance", label: "Appliance Repair", icon: "appliance", image: "categoryAppliance" },
+  { id: "ac", label: "AC Repair", icon: "ac", image: "categoryAc" },
+  { id: "shifting", label: "Home Shifting", icon: "shifting", image: "categoryShifting" },
+] as const;
+
+export const homeContent: HomeContent = {
+  header: {
+    loginLabel: "Login",
+    signupLabel: "Sign Up",
+    links: [
+      { id: "home", label: "Home", href: "#top", current: true },
+      { id: "services", label: "Services", href: "#categories" },
+      { id: "process", label: "How It Works", href: "#process" },
+      { id: "about", label: "About", href: "#professionals" },
+      { id: "contact", label: "Contact", href: "#contact" },
+    ],
+    serviceLinks: [
+      { id: "daily-wage", label: "Daily Wage Labour", href: "/daily-wage-labour" },
+      { id: "home-services", label: "All home services", href: "/home-services" },
+      ...services.map((service) => ({
+        id: service.id,
+        label: service.label,
+        href: `/home-services#category-${service.id}`,
+      })),
+    ],
+  },
+  hero: {
+    badge: "Nepal's #1 Home Services Platform",
+    titleLead: "Your Trusted Partner",
+    titleAccent: "for Every Job.",
+    description:
+      "Find skilled professionals for home services – quickly, safely and easily.",
+    searchPlaceholder: "Search for services...",
+    searchButtonLabel: "Search",
+    locations: ["Kathmandu", "Lalitpur", "Bhaktapur", "Pokhara"],
+    defaultLocation: "Kathmandu",
+    popularLabel: "Popular:",
+    popularServices: ["Plumbing", "Electrical", "Cleaning", "AC Repair", "Carpentry"],
+    locationHint: "Showing services around {location}",
+    trustValue: "Trusted by",
+    trustLabel: "50K+ Customers",
+    imageAlt:
+      "KaamSathi technician with plumbing, electrical, painting, and repair specialists.",
+    emptyResults: "No matching services for this search.",
+    paths: {
+      labour: {
+        kicker: "Platform assigned",
+        title: "Daily Wage Labour",
+        description: "Tell us the job. KaamSathi arranges and sends the workers.",
+        action: "Request a crew",
+        href: "/daily-wage-labour",
+      },
+      home: {
+        kicker: "You choose",
+        title: "Home Services",
+        description: "Browse specialists and pick the professional yourself.",
+        action: "Choose a professional",
+        href: "/home-services",
+      },
+    },
+  },
+  categories: {
+    eyebrow: "Popular Categories",
+    title: "Popular Categories",
+    description: "Find the right service for your needs",
+    items: [...services],
+  },
+  professionals: {
+    eyebrow: "Featured Professionals",
+    title: "Skilled Experts You Can Trust",
+    description:
+      "Home-service previews. Daily-wage labour is arranged by KaamSathi and does not use these cards.",
+    viewAllLabel: "View All Professionals",
+    viewProfileLabel: "View Profile",
+    availableLabel: "Available",
+    reviewsLabel: "reviews",
+    people: [
+      {
+        id: "rajesh",
+        name: "Rajesh Shrestha",
+        role: "Plumber",
+        rating: 4.8,
+        reviews: 245,
+        experience: "5+ years experience",
+        keywords: "plumbing plumber",
+        image: "professionalRajesh",
+        available: true,
+      },
+      {
+        id: "sita",
+        name: "Sita Gurung",
+        role: "Cleaner",
+        rating: 4.7,
+        reviews: 189,
+        experience: "4+ years experience",
+        keywords: "cleaning cleaner",
+        image: "professionalSita",
+        available: true,
+      },
+      {
+        id: "amit",
+        name: "Amit Khadka",
+        role: "Electrician",
+        rating: 4.9,
+        reviews: 320,
+        experience: "6+ years experience",
+        keywords: "electrical electrician ac repair",
+        image: "professionalAmit",
+        available: true,
+      },
+    ],
+  },
+  process: {
+    eyebrow: "How KaamSathi Works",
+    title: "Get Your Job Done in 3 Simple Steps",
+    steps: [
+      {
+        id: "find",
+        title: "Find a Service",
+        description: "Search for the service you need",
+      },
+      {
+        id: "choose",
+        title: "Choose a Professional",
+        description: "Compare profiles and ratings",
+      },
+      {
+        id: "done",
+        title: "Get Your Job Done",
+        description: "Enjoy quality service",
+      },
+    ],
+    ctaTitle: "Ready to get started?",
+    ctaDescription: "Find the right professional for your needs today.",
+    ctaLabel: "Get Started",
+    ctaImage: "ctaHome",
+    ctaImageAlt: "A modern family home",
+  },
+  footer: {
+    quickLinksTitle: "Quick Links",
+    servicesTitle: "Services",
+    contactTitle: "Contact Us",
+    quickLinks: [
+      { id: "home", label: "Home", href: "/" },
+      { id: "daily", label: "Daily wage labour", href: "/daily-wage-labour" },
+      { id: "services", label: "Home services", href: "/home-services" },
+      { id: "contact", label: "Contact", href: "/#contact" },
+    ],
+    services: [
+      { id: "plumbing", label: "Plumbing", href: "/home-services#category-plumbing" },
+      { id: "electrical", label: "Electrical", href: "/home-services#category-electrical" },
+      { id: "cleaning", label: "Cleaning", href: "/home-services#category-cleaning" },
+    ],
+    phone: "+977 1 234 5678",
+    email: "hello@kaamsathi.com",
+    copyright: "© 2025 KaamSathi. All rights reserved.",
+    social: [
+      { id: "facebook", label: "Facebook" },
+      { id: "youtube", label: "YouTube" },
+      { id: "x", label: "X" },
+      { id: "linkedin", label: "LinkedIn" },
+    ],
+  },
+};

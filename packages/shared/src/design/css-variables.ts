@@ -1,0 +1,100 @@
+import type { DesignConfig, ShadowToken } from "@kaamsathi/types";
+
+function shadowValue(shadow: ShadowToken): string {
+  return `${shadow.x}px ${shadow.y}px ${shadow.blur}px ${shadow.spread}px ${shadow.color}`;
+}
+
+function px(value: number): string {
+  return `${value}px`;
+}
+
+export function toCssVariables(
+  config: DesignConfig,
+  options?: { fontSans?: string },
+): Record<string, string> {
+  const duration = config.motion.enabled ? config.motion.durationMs : 0;
+
+  return {
+    "--ks-color-primary": config.colors.primary,
+    "--ks-color-primary-hover": config.colors.primaryHover,
+    "--ks-color-secondary": config.colors.secondary,
+    "--ks-color-accent": config.colors.accent,
+    "--ks-color-accent-strong": config.colors.accentStrong,
+    "--ks-color-on-accent": config.colors.onAccent,
+    "--ks-color-page-background": config.colors.pageBackground,
+    "--ks-color-page-text": config.colors.pageText,
+    "--ks-color-page-text-muted": config.colors.pageTextMuted,
+    "--ks-color-surface": config.colors.surface,
+    "--ks-color-surface-muted": config.colors.surfaceMuted,
+    "--ks-color-header-background": config.colors.headerBackground,
+    "--ks-color-header-text": config.colors.headerText,
+    "--ks-color-header-text-muted": config.colors.headerTextMuted,
+    "--ks-color-header-border": config.colors.headerBorder,
+    "--ks-color-hero-background": config.colors.heroBackground,
+    "--ks-color-hero-text": config.colors.heroText,
+    "--ks-color-hero-text-muted": config.colors.heroTextMuted,
+    "--ks-color-footer-background": config.colors.footerBackground,
+    "--ks-color-footer-text": config.colors.footerText,
+    "--ks-color-footer-text-muted": config.colors.footerTextMuted,
+    "--ks-color-border": config.colors.border,
+    "--ks-color-glass": config.colors.glass,
+    "--ks-color-glass-border": config.colors.glassBorder,
+    "--ks-color-glow": config.colors.glow,
+    "--ks-color-cta-start": config.colors.ctaStart,
+    "--ks-color-cta-end": config.colors.ctaEnd,
+    "--ks-color-star": config.colors.star,
+    "--ks-color-success": config.colors.success,
+    "--ks-color-success-soft": config.colors.successSoft,
+    "--ks-font-sans":
+      options?.fontSans ??
+      "Inter, Geist, 'Plus Jakarta Sans', system-ui, sans-serif",
+    "--ks-font-size-xs": px(config.typography.size.xs),
+    "--ks-font-size-sm": px(config.typography.size.sm),
+    "--ks-font-size-md": px(config.typography.size.md),
+    "--ks-font-size-lg": px(config.typography.size.lg),
+    "--ks-font-size-xl": px(config.typography.size.xl),
+    "--ks-font-size-xxl": px(config.typography.size.xxl),
+    "--ks-font-size-display": px(config.typography.size.display),
+    "--ks-font-weight-regular": String(config.typography.weight.regular),
+    "--ks-font-weight-medium": String(config.typography.weight.medium),
+    "--ks-font-weight-semibold": String(config.typography.weight.semibold),
+    "--ks-font-weight-bold": String(config.typography.weight.bold),
+    "--ks-line-height-tight": String(config.typography.lineHeight.tight),
+    "--ks-line-height-normal": String(config.typography.lineHeight.normal),
+    "--ks-line-height-relaxed": String(config.typography.lineHeight.relaxed),
+    "--ks-container": px(config.layout.container),
+    "--ks-container-padding": px(config.layout.containerPadding),
+    "--ks-header-height": px(config.layout.headerHeight),
+    "--ks-space-xs": px(config.layout.space.xs),
+    "--ks-space-sm": px(config.layout.space.sm),
+    "--ks-space-md": px(config.layout.space.md),
+    "--ks-space-lg": px(config.layout.space.lg),
+    "--ks-space-xl": px(config.layout.space.xl),
+    "--ks-space-xxl": px(config.layout.space.xxl),
+    "--ks-space-xxxl": px(config.layout.space.xxxl),
+    "--ks-radius-sm": px(config.radius.sm),
+    "--ks-radius-md": px(config.radius.md),
+    "--ks-radius-lg": px(config.radius.lg),
+    "--ks-radius-xl": px(config.radius.xl),
+    "--ks-radius-pill": px(config.radius.pill),
+    "--ks-shadow-card": shadowValue(config.shadow.card),
+    "--ks-shadow-soft": shadowValue(config.shadow.soft),
+    "--ks-shadow-glow": shadowValue(config.shadow.glow),
+    "--ks-border-width": px(config.border.width),
+    "--ks-btn-radius": px(config.button.radius),
+    "--ks-btn-height-sm": px(config.button.height.sm),
+    "--ks-btn-height-md": px(config.button.height.md),
+    "--ks-btn-height-lg": px(config.button.height.lg),
+    "--ks-btn-pad-sm": px(config.button.paddingX.sm),
+    "--ks-btn-pad-md": px(config.button.paddingX.md),
+    "--ks-btn-pad-lg": px(config.button.paddingX.lg),
+    "--ks-btn-weight": String(config.button.weight),
+    "--ks-card-radius": px(config.card.radius),
+    "--ks-card-padding": px(config.card.padding),
+    "--ks-card-border-width": px(config.card.borderWidth),
+    "--ks-hero-min-height": px(config.hero.minHeight),
+    "--ks-glass-blur": px(config.effects.glass ? config.effects.glassBlur : 0),
+    "--ks-motion-duration": `${duration}ms`,
+    "--ks-motion-easing": config.motion.easing,
+  };
+}

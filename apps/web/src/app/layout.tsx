@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { brand } from "@kaamsathi/shared";
-import { themeStyle } from "@/lib/theme-style";
+import { Geist, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { activeDesign, brand, toCssVariables } from "@kaamsathi/shared";
+import { fontStacks } from "@/design/assets";
+import { buildResponsiveCss } from "@/design/responsive";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+});
+
+const themeStyle = toCssVariables(activeDesign, {
+  fontSans: fontStacks[activeDesign.typography.fontFamily],
 });
 
 export const metadata: Metadata = {
@@ -26,10 +36,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-preset={activeDesign.id}
+      data-mode={activeDesign.mode}
+      data-motion={activeDesign.motion.enabled ? "true" : "false"}
+      className={`${inter.variable} ${geist.variable} ${jakarta.variable} h-full antialiased`}
       style={themeStyle}
     >
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="min-h-full">
+        <style>{buildResponsiveCss(activeDesign)}</style>
+        {children}
+      </body>
     </html>
   );
 }
