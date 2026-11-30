@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Switch, TextInput, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { demoNotifications } from "../content/customer";
+import appConfig from "../../app.json";
+import { notificationIds, type Address } from "../content/customer";
+import { displayName, fill, type Copy } from "../i18n";
 import { AppText, DemoNote, PressCard, PrimaryButton, Screen, Surface, useTokens } from "../components/ui";
+import { useAppMode } from "../shell";
+import type { ThemeChoice } from "../theme/customer-context";
 import type { ProfileStackParamList } from "../navigation/types";
 
 type ProfileProps = NativeStackScreenProps<ProfileStackParamList, "ProfileMain">;
@@ -11,60 +15,56 @@ type AddressProps = NativeStackScreenProps<ProfileStackParamList, "Addresses">;
 type LanguageProps = NativeStackScreenProps<ProfileStackParamList, "Language">;
 type NoticeProps = NativeStackScreenProps<ProfileStackParamList, "NotificationSettings">;
 type HelpProps = NativeStackScreenProps<ProfileStackParamList, "Help">;
+type SettingsProps = NativeStackScreenProps<ProfileStackParamList, "Settings">;
 
 export function NotificationsScreen() {
+  const { copy } = useTokens();
   return (
     <Screen>
       <AppText size="xl" weight="bold">
-        Notifications
+        {copy.notifications.title}
       </AppText>
-      <DemoNote>Illustrative messages. Nothing here was delivered by a live service.</DemoNote>
-      {demoNotifications.map((item) => (
-        <Surface key={item.id}>
-          <AppText size="xs" tone="muted">
-            {item.time}
-          </AppText>
-          <AppText weight="bold">{item.title}</AppText>
-          <AppText size="sm" tone="muted">
-            {item.body}
-          </AppText>
-        </Surface>
-      ))}
+      <DemoNote>{copy.notifications.note}</DemoNote>
+      {notificationIds.map((id) => {
+        const item = copy.notifications[id];
+        return (
+          <Surface key={id}>
+            <AppText size="xs" tone="muted">
+              {item.time}
+            </AppText>
+            <AppText weight="bold">{item.title}</AppText>
+            <AppText size="sm" tone="muted">
+              {item.body}
+            </AppText>
+          </Surface>
+        );
+      })}
     </Screen>
   );
 }
 
 export function ProfileScreen({ navigation }: ProfileProps) {
-  const { appearance, setAppearance, profile, language, notificationsEnabled } = useTokens();
+  const { profile, copy, language, theme } = useTokens();
+  const languageLabel = language === "en" ? copy.profile.english : copy.profile.nepali;
+  const themeLabel = theme === "system" ? copy.settings.system : theme === "light" ? copy.settings.light : copy.settings.dark;
   const rows: { label: string; detail: string; screen: keyof ProfileStackParamList }[] = [
-    { label: "Personal information", detail: profile.name, screen: "PersonalInfo" },
-    { label: "Saved addresses", detail: "Sample places", screen: "Addresses" },
-    { label: "Language", detail: language === "en" ? "English" : "नेपाली", screen: "Language" },
-    { label: "Notifications", detail: notificationsEnabled ? "Preview on" : "Preview off", screen: "NotificationSettings" },
-    { label: "Help and support", detail: "Sample contact", screen: "Help" },
+    { label: copy.profile.personal, detail: displayName(profile.name, copy), screen: "PersonalInfo" },
+    { label: copy.profile.addresses, detail: copy.profile.addressesDetail, screen: "Addresses" },
+    { label: copy.profile.settings, detail: `${languageLabel} · ${themeLabel}`, screen: "Settings" },
+    { label: copy.profile.help, detail: copy.profile.helpDetail, screen: "Help" },
   ];
   return (
     <Screen>
       <AppText size="xl" weight="bold">
-        Profile
+        {copy.profile.title}
       </AppText>
-      <DemoNote>{profile.note}</DemoNote>
+      <DemoNote>{copy.profile.demoNote}</DemoNote>
       <Surface>
         <AppText size="lg" weight="bold">
-          {profile.name}
+          {displayName(profile.name, copy)}
         </AppText>
         <AppText tone="muted">{profile.phone}</AppText>
         <AppText tone="muted">{profile.email}</AppText>
-      </Surface>
-      <Surface>
-        <AppText weight="bold">Appearance</AppText>
-        <AppText size="sm" tone="muted">
-          Uses the existing {appearance === "dark" ? "KaamSathi Futuristic" : "KaamSathi Premium Light"} preset.
-        </AppText>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          <Choice label="Dark" selected={appearance === "dark"} onPress={() => setAppearance("dark")} />
-          <Choice label="Light" selected={appearance === "light"} onPress={() => setAppearance("light")} />
-        </View>
       </Surface>
       {rows.map((row) => (
         <PressCard key={row.screen} onPress={() => navigation.navigate(row.screen)}>
@@ -78,131 +78,207 @@ export function ProfileScreen({ navigation }: ProfileProps) {
   );
 }
 
-export function PersonalInfoScreen(_props: InfoProps) {
-  const { profile, updateProfile, colors, config } = useTokens();
-  const [draft, setDraft] = useState(profile);
-  const [message, setMessage] = useState("");
+export function SettingsScreen(_props: SettingsProps) {
+  const { copy, language, setLanguage, theme, setTheme, notificationsEnabled, setNotificationsEnabled, colors } = useTokens();
+  const { setArea } = useAppMode();
+  const themes: ThemeChoice[] = ["light", "dark", "system"];
   return (
     <Screen>
-      <DemoNote>Edits stay in this preview. They are not saved to an account.</DemoNote>
-      <Field label="Name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} colors={colors} radius={config.radius.md} />
-      <Field label="Phone" value={draft.phone} onChange={(phone) => setDraft({ ...draft, phone })} colors={colors} radius={config.radius.md} />
-      <Field label="Email" value={draft.email} onChange={(email) => setDraft({ ...draft, email })} colors={colors} radius={config.radius.md} />
-      <PrimaryButton
-        label="Keep in this preview"
-        onPress={() => {
-          if (draft.name.trim().length < 2 || !draft.email.includes("@")) {
-            setMessage("Enter a name and an email address.");
-            return;
-          }
-          updateProfile({ ...draft, note: profile.note });
-          setMessage("Updated in this preview only.");
-        }}
-      />
-      {message ? <AppText>{message}</AppText> : null}
-    </Screen>
-  );
-}
-
-export function AddressesScreen(_props: AddressProps) {
-  const { addresses, addAddress, colors, config } = useTokens();
-  const [label, setLabel] = useState("");
-  const [line, setLine] = useState("");
-  const [message, setMessage] = useState("");
-  return (
-    <Screen>
-      <DemoNote>Addresses are sample data plus anything you add in this preview.</DemoNote>
-      {addresses.map((address) => (
-        <Surface key={address.id}>
-          <AppText weight="bold">{address.label}</AppText>
-          <AppText>{address.line}</AppText>
-          <AppText size="sm" tone="muted">
-            {address.note}
-          </AppText>
-        </Surface>
-      ))}
-      <Field label="Label" value={label} onChange={setLabel} colors={colors} radius={config.radius.md} />
-      <Field label="Address" value={line} onChange={setLine} colors={colors} radius={config.radius.md} />
-      <PrimaryButton
-        label="Add preview address"
-        onPress={() => {
-          if (label.trim().length < 2 || line.trim().length < 4) {
-            setMessage("Enter a label and an address.");
-            return;
-          }
-          addAddress({ label: label.trim(), line: line.trim() });
-          setLabel("");
-          setLine("");
-          setMessage("Added in this preview only.");
-        }}
-      />
-      {message ? <AppText>{message}</AppText> : null}
-    </Screen>
-  );
-}
-
-export function LanguageScreen(_props: LanguageProps) {
-  const { language, setLanguage } = useTokens();
-  return (
-    <Screen>
-      <DemoNote>Language preference is stored in this preview. The sample screens stay in English.</DemoNote>
-      <Choice label="English" selected={language === "en"} onPress={() => setLanguage("en")} />
-      <Choice label="नेपाली" selected={language === "ne"} onPress={() => setLanguage("ne")} />
-    </Screen>
-  );
-}
-
-export function NotificationSettingsScreen(_props: NoticeProps) {
-  const { notificationsEnabled, setNotificationsEnabled, colors } = useTokens();
-  return (
-    <Screen>
-      <DemoNote>These switches do not register a device or send messages.</DemoNote>
+      <AppText tone="muted">{copy.settings.intro}</AppText>
       <Surface>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <AppText weight="bold">Preview notifications</AppText>
+        <AppText weight="bold">{copy.settings.language}</AppText>
+        <AppText size="sm" tone="muted">
+          {copy.settings.languageDetail}
+        </AppText>
+        <Choice label={copy.profile.english} selected={language === "en"} onPress={() => setLanguage("en")} />
+        <Choice label={copy.profile.nepali} selected={language === "ne"} onPress={() => setLanguage("ne")} />
+      </Surface>
+      <Surface>
+        <AppText weight="bold">{copy.settings.appearance}</AppText>
+        <AppText size="sm" tone="muted">
+          {copy.settings.appearanceDetail}
+        </AppText>
+        <AppText size="sm" tone="muted">
+          {copy.settings.systemDetail}
+        </AppText>
+        {themes.map((item) => (
+          <Choice
+            key={item}
+            label={item === "light" ? copy.settings.light : item === "dark" ? copy.settings.dark : copy.settings.system}
+            selected={theme === item}
+            onPress={() => setTheme(item)}
+          />
+        ))}
+      </Surface>
+      <Surface>
+        <AppText weight="bold">{copy.settings.notifications}</AppText>
+        <AppText size="sm" tone="muted">
+          {copy.profile.noticeNote}
+        </AppText>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <AppText weight="semibold" size="sm">
+            {copy.profile.noticeTitle}
+          </AppText>
           <Switch
             value={notificationsEnabled}
             onValueChange={setNotificationsEnabled}
             trackColor={{ true: colors.accent, false: colors.border }}
           />
         </View>
-        <AppText tone="muted">{notificationsEnabled ? "The sample inbox stays visible." : "The sample inbox is marked off."}</AppText>
+        <AppText tone="muted">{notificationsEnabled ? copy.profile.noticeOn : copy.profile.noticeOff}</AppText>
       </Surface>
-    </Screen>
-  );
-}
-
-export function HelpScreen(_props: HelpProps) {
-  return (
-    <Screen>
-      <DemoNote>Support details below are sample contact text from the brand preview.</DemoNote>
+      <PressCard onPress={() => setArea("worker")}>
+        <AppText weight="bold">{copy.settings.workerTitle}</AppText>
+        <AppText size="sm" tone="muted">
+          {copy.settings.workerDetail}
+        </AppText>
+      </PressCard>
       <Surface>
-        <AppText weight="bold">Call</AppText>
-        <AppText>+977 1 234 5678</AppText>
-      </Surface>
-      <Surface>
-        <AppText weight="bold">Email</AppText>
-        <AppText>hello@kaamsathi.com</AppText>
-      </Surface>
-      <Surface>
-        <AppText weight="bold">Daily wage and home services</AppText>
-        <AppText tone="muted">
-          Daily-wage customers request a crew. Home-service customers choose a sample profile. The two flows stay separate.
+        <AppText weight="bold">{copy.settings.aboutTitle}</AppText>
+        <AppText tone="muted">{copy.settings.aboutBody}</AppText>
+        <AppText size="sm" weight="semibold">
+          {fill(copy.settings.version, { version: appConfig.expo.version })}
         </AppText>
       </Surface>
     </Screen>
   );
 }
 
+export function PersonalInfoScreen(_props: InfoProps) {
+  const { profile, updateProfile, colors, config, copy } = useTokens();
+  const [draft, setDraft] = useState({ ...profile, name: displayName(profile.name, copy) });
+  const [message, setMessage] = useState<"" | "invalid" | "saved">("");
+  return (
+    <Screen>
+      <DemoNote>{copy.profile.personalNote}</DemoNote>
+      <Field label={copy.profile.name} value={draft.name} onChange={(name) => setDraft({ ...draft, name })} colors={colors} radius={config.radius.md} />
+      <Field label={copy.profile.phone} value={draft.phone} onChange={(phone) => setDraft({ ...draft, phone })} colors={colors} radius={config.radius.md} />
+      <Field label={copy.profile.email} value={draft.email} onChange={(email) => setDraft({ ...draft, email })} colors={colors} radius={config.radius.md} />
+      <PrimaryButton
+        label={copy.profile.saveProfile}
+        onPress={() => {
+          if (draft.name.trim().length < 2 || !draft.email.includes("@")) {
+            setMessage("invalid");
+            return;
+          }
+          updateProfile({ name: draft.name.trim(), phone: draft.phone.trim(), email: draft.email.trim() });
+          setMessage("saved");
+        }}
+      />
+      {message === "invalid" ? <AppText>{copy.profile.profileInvalid}</AppText> : null}
+      {message === "saved" ? <AppText>{copy.profile.profileSaved}</AppText> : null}
+    </Screen>
+  );
+}
+
+export function AddressesScreen(_props: AddressProps) {
+  const { addresses, addAddress, colors, config, copy } = useTokens();
+  const [label, setLabel] = useState("");
+  const [line, setLine] = useState("");
+  const [message, setMessage] = useState<"" | "invalid" | "saved">("");
+  return (
+    <Screen>
+      <DemoNote>{copy.profile.addressNote}</DemoNote>
+      {addresses.map((address) => (
+        <Surface key={address.id}>
+          <AppText weight="bold">{addressLabel(address, copy)}</AppText>
+          <AppText>{addressLine(address, copy)}</AppText>
+          <AppText size="sm" tone="muted">
+            {address.kind === "sample" ? copy.profile.sampleAddressNote : copy.profile.previewAddressNote}
+          </AppText>
+        </Surface>
+      ))}
+      <Field label={copy.profile.label} value={label} onChange={setLabel} colors={colors} radius={config.radius.md} />
+      <Field label={copy.profile.address} value={line} onChange={setLine} colors={colors} radius={config.radius.md} />
+      <PrimaryButton
+        label={copy.profile.addAddress}
+        onPress={() => {
+          if (label.trim().length < 2 || line.trim().length < 4) {
+            setMessage("invalid");
+            return;
+          }
+          addAddress({ label: label.trim(), line: line.trim() });
+          setLabel("");
+          setLine("");
+          setMessage("saved");
+        }}
+      />
+      {message === "invalid" ? <AppText>{copy.profile.addressInvalid}</AppText> : null}
+      {message === "saved" ? <AppText>{copy.profile.addressSaved}</AppText> : null}
+    </Screen>
+  );
+}
+
+export function LanguageScreen(_props: LanguageProps) {
+  const { language, setLanguage, copy } = useTokens();
+  return (
+    <Screen>
+      <DemoNote>{copy.profile.languageNote}</DemoNote>
+      <Choice label={copy.profile.english} selected={language === "en"} onPress={() => setLanguage("en")} />
+      <Choice label={copy.profile.nepali} selected={language === "ne"} onPress={() => setLanguage("ne")} />
+    </Screen>
+  );
+}
+
+export function NotificationSettingsScreen(_props: NoticeProps) {
+  const { notificationsEnabled, setNotificationsEnabled, colors, copy } = useTokens();
+  return (
+    <Screen>
+      <DemoNote>{copy.profile.noticeNote}</DemoNote>
+      <Surface>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <AppText weight="bold">{copy.profile.noticeTitle}</AppText>
+          <Switch
+            value={notificationsEnabled}
+            onValueChange={setNotificationsEnabled}
+            trackColor={{ true: colors.accent, false: colors.border }}
+          />
+        </View>
+        <AppText tone="muted">{notificationsEnabled ? copy.profile.noticeOn : copy.profile.noticeOff}</AppText>
+      </Surface>
+    </Screen>
+  );
+}
+
+export function HelpScreen(_props: HelpProps) {
+  const { copy } = useTokens();
+  return (
+    <Screen>
+      <DemoNote>{copy.profile.helpNote}</DemoNote>
+      <Surface>
+        <AppText weight="bold">{copy.profile.call}</AppText>
+        <AppText>+977 1 234 5678</AppText>
+      </Surface>
+      <Surface>
+        <AppText weight="bold">{copy.profile.emailLabel}</AppText>
+        <AppText>hello@kaamsathi.com</AppText>
+      </Surface>
+      <Surface>
+        <AppText weight="bold">{copy.profile.flowsTitle}</AppText>
+        <AppText tone="muted">{copy.profile.flowsBody}</AppText>
+      </Surface>
+    </Screen>
+  );
+}
+
+function addressLabel(address: Address, copy: Copy) {
+  if (address.kind === "custom") return address.label;
+  return address.id === "home" ? copy.profile.samples.home : copy.profile.samples.site;
+}
+
+function addressLine(address: Address, copy: Copy) {
+  if (address.kind === "custom") return address.line;
+  return address.id === "home" ? copy.profile.samples.homeLine : copy.profile.samples.siteLine;
+}
+
 function Choice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  const { colors, config } = useTokens();
+  const { copy } = useTokens();
   return (
     <PressCard onPress={onPress} glow={selected}>
       <AppText weight="bold">{label}</AppText>
       <AppText size="sm" tone={selected ? "accent" : "muted"}>
-        {selected ? "Selected" : "Tap to use"}
+        {selected ? copy.common.selected : copy.common.tapToUse}
       </AppText>
-      <View style={{ height: 0, backgroundColor: colors.canvas, borderRadius: config.radius.sm }} />
     </PressCard>
   );
 }

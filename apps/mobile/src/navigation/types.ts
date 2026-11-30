@@ -22,6 +22,7 @@ export type ProfileStackParamList = {
   Addresses: undefined;
   Language: undefined;
   NotificationSettings: undefined;
+  Settings: undefined;
   Help: undefined;
 };
 

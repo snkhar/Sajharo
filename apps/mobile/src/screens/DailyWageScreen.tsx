@@ -1,25 +1,34 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { workCategories } from "../content/customer";
+import { workCategoryIds, type WorkCategoryId } from "../content/customer";
+import { fill } from "../i18n";
 import { AppText, Chip, ChipRow, DemoNote, GhostButton, PrimaryButton, Screen, Surface, useTokens } from "../components/ui";
 import type { HomeStackParamList } from "../navigation/types";
 
 type Props = NativeStackScreenProps<HomeStackParamList, "DailyWage">;
+type LabourError = keyof ReturnType<typeof useTokens>["copy"]["labour"]["errors"];
 
 export function DailyWageScreen(_props: Props) {
-  const { colors, config, location, weight } = useTokens();
-  const [work, setWork] = useState("");
+  const { colors, config, location, weight, copy } = useTokens();
+  const placeLabel = copy.locations[location];
+  const [work, setWork] = useState<WorkCategoryId | "">("");
   const [custom, setCustom] = useState("");
   const [workers, setWorkers] = useState(2);
-  const [place, setPlace] = useState(location);
+  const [place, setPlace] = useState(placeLabel);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [duration, setDuration] = useState(4);
-  const [unit, setUnit] = useState<"Hours" | "Days">("Hours");
+  const [unit, setUnit] = useState<"hours" | "days">("hours");
   const [notes, setNotes] = useState("");
-  const [errors, setErrors] = useState<string[]>([]);
-  const [preview, setPreview] = useState("");
+  const [errors, setErrors] = useState<LabourError[]>([]);
+  const [ready, setReady] = useState(false);
+  const lastPlace = useRef(placeLabel);
+
+  useEffect(() => {
+    setPlace((current) => (current === lastPlace.current ? placeLabel : current));
+    lastPlace.current = placeLabel;
+  }, [placeLabel]);
 
   function fieldStyle() {
     return {
@@ -36,47 +45,57 @@ export function DailyWageScreen(_props: Props) {
   }
 
   function submit() {
-    const nextErrors: string[] = [];
+    const nextErrors: LabourError[] = [];
     const today = new Date().toISOString().slice(0, 10);
-    if (!work) nextErrors.push("Choose a work category.");
-    if (work === "Other" && custom.trim().length < 3) nextErrors.push("Describe the custom work in at least 3 characters.");
-    if (workers < 1 || workers > 50) nextErrors.push("Choose between 1 and 50 workers.");
-    if (place.trim().length < 2) nextErrors.push("Enter the work location.");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today) nextErrors.push("Enter today or a future date as YYYY-MM-DD.");
-    if (!/^\d{2}:\d{2}$/.test(time)) nextErrors.push("Enter a start time as HH:MM.");
-    if (duration < 1) nextErrors.push("Duration must be at least 1.");
+    if (!work) nextErrors.push("category");
+    if (work === "other" && custom.trim().length < 3) nextErrors.push("custom");
+    if (workers < 1 || workers > 50) nextErrors.push("workers");
+    if (place.trim().length < 2) nextErrors.push("place");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today) nextErrors.push("date");
+    if (!/^\d{2}:\d{2}$/.test(time)) nextErrors.push("time");
+    if (duration < 1) nextErrors.push("duration");
     setErrors(nextErrors);
-    if (nextErrors.length > 0) {
-      setPreview("");
-      return;
-    }
-    const label = work === "Other" ? custom.trim() : work;
-    setPreview(
-      `Demo only. KaamSathi would arrange ${workers} worker(s) for ${label} in ${place.trim()}, starting ${date} at ${time} for ${duration} ${unit.toLowerCase()}. No request was sent.`,
-    );
+    setReady(nextErrors.length === 0);
   }
+
+  const label = work === "other" ? custom.trim() : work ? copy.work[work] : "";
+  const preview = ready
+    ? fill(copy.labour.preview, {
+        workers,
+        label,
+        place: place.trim(),
+        date,
+        time,
+        duration,
+        unit: unit === "hours" ? copy.labour.hoursUnit : copy.labour.daysUnit,
+      })
+    : "";
 
   return (
     <Screen>
       <AppText size="xl" weight="bold">
-        Request a crew
+        {copy.labour.title}
       </AppText>
-      <AppText tone="muted">
-        KaamSathi arranges and sends the workers. You describe the job. You do not browse or choose individual workers.
-      </AppText>
-      <DemoNote>Nothing in this form is saved or sent.</DemoNote>
+      <AppText tone="muted">{copy.labour.body}</AppText>
+      <DemoNote>{copy.labour.note}</DemoNote>
 
-      <AppText weight="semibold">Work category</AppText>
+      <AppText weight="semibold">{copy.labour.category}</AppText>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {workCategories.map((item) => (
-          <Chip key={item} label={item} selected={work === item} onPress={() => setWork(item)} />
+        {workCategoryIds.map((item) => (
+          <Chip key={item} label={copy.work[item]} selected={work === item} onPress={() => setWork(item)} />
         ))}
       </View>
-      {work === "Other" ? (
-        <TextInput value={custom} onChangeText={setCustom} placeholder="Describe the work" placeholderTextColor={colors.muted} style={fieldStyle()} />
+      {work === "other" ? (
+        <TextInput
+          value={custom}
+          onChangeText={setCustom}
+          placeholder={copy.labour.customPlaceholder}
+          placeholderTextColor={colors.muted}
+          style={fieldStyle()}
+        />
       ) : null}
 
-      <AppText weight="semibold">Number of workers</AppText>
+      <AppText weight="semibold">{copy.labour.workers}</AppText>
       <Surface>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <GhostButton label="−" onPress={() => setWorkers((value) => Math.max(1, value - 1))} />
@@ -87,16 +106,36 @@ export function DailyWageScreen(_props: Props) {
         </View>
       </Surface>
 
-      <AppText weight="semibold">Work location</AppText>
-      <TextInput value={place} onChangeText={setPlace} placeholder="Where should the crew go?" placeholderTextColor={colors.muted} style={fieldStyle()} />
+      <AppText weight="semibold">{copy.labour.location}</AppText>
+      <TextInput
+        value={place}
+        onChangeText={setPlace}
+        placeholder={copy.labour.locationPlaceholder}
+        placeholderTextColor={colors.muted}
+        style={fieldStyle()}
+      />
 
-      <AppText weight="semibold">Required date</AppText>
-      <TextInput value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" placeholderTextColor={colors.muted} autoCapitalize="none" style={fieldStyle()} />
+      <AppText weight="semibold">{copy.labour.date}</AppText>
+      <TextInput
+        value={date}
+        onChangeText={setDate}
+        placeholder={copy.labour.datePlaceholder}
+        placeholderTextColor={colors.muted}
+        autoCapitalize="none"
+        style={fieldStyle()}
+      />
 
-      <AppText weight="semibold">Starting time</AppText>
-      <TextInput value={time} onChangeText={setTime} placeholder="HH:MM" placeholderTextColor={colors.muted} autoCapitalize="none" style={fieldStyle()} />
+      <AppText weight="semibold">{copy.labour.time}</AppText>
+      <TextInput
+        value={time}
+        onChangeText={setTime}
+        placeholder={copy.labour.timePlaceholder}
+        placeholderTextColor={colors.muted}
+        autoCapitalize="none"
+        style={fieldStyle()}
+      />
 
-      <AppText weight="semibold">Duration</AppText>
+      <AppText weight="semibold">{copy.labour.duration}</AppText>
       <Surface>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <GhostButton label="−" onPress={() => setDuration((value) => Math.max(1, value - 1))} />
@@ -107,15 +146,15 @@ export function DailyWageScreen(_props: Props) {
         </View>
       </Surface>
       <ChipRow>
-        <Chip label="Hours" selected={unit === "Hours"} onPress={() => setUnit("Hours")} />
-        <Chip label="Days" selected={unit === "Days"} onPress={() => setUnit("Days")} />
+        <Chip label={copy.labour.hours} selected={unit === "hours"} onPress={() => setUnit("hours")} />
+        <Chip label={copy.labour.days} selected={unit === "days"} onPress={() => setUnit("days")} />
       </ChipRow>
 
-      <AppText weight="semibold">Additional instructions</AppText>
+      <AppText weight="semibold">{copy.labour.notes}</AppText>
       <TextInput
         value={notes}
         onChangeText={setNotes}
-        placeholder="Optional notes for the crew"
+        placeholder={copy.labour.notesPlaceholder}
         placeholderTextColor={colors.muted}
         multiline
         style={[fieldStyle(), { minHeight: 96, textAlignVertical: "top", paddingTop: 12 }]}
@@ -125,22 +164,22 @@ export function DailyWageScreen(_props: Props) {
         <View accessibilityRole="alert" style={{ gap: 4 }}>
           {errors.map((error) => (
             <AppText key={error} size="sm" tone="accent">
-              {error}
+              {copy.labour.errors[error]}
             </AppText>
           ))}
         </View>
       ) : null}
 
-      <PrimaryButton label="Preview labour request" onPress={submit} />
+      <PrimaryButton label={copy.labour.submit} onPress={submit} />
       {preview ? (
         <Surface glow>
-          <AppText weight="bold">Demo preview</AppText>
+          <AppText weight="bold">{copy.common.demoPreview}</AppText>
           <AppText size="sm">{preview}</AppText>
           {notes.trim() ? <AppText size="sm" tone="muted">{notes.trim()}</AppText> : null}
           <GhostButton
-            label="Edit request"
+            label={copy.labour.edit}
             onPress={() => {
-              setPreview("");
+              setReady(false);
               setErrors([]);
             }}
           />

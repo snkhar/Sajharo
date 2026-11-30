@@ -16,6 +16,7 @@ import {
   NotificationsScreen,
   PersonalInfoScreen,
   ProfileScreen,
+  SettingsScreen,
 } from "../screens/ProfileScreens";
 import type {
   ExploreStackParamList,
@@ -32,7 +33,7 @@ const RequestsStack = createNativeStackNavigator<RequestsStackParamList>();
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 
 export function AppNavigator() {
-  const { colors, appearance } = useTokens();
+  const { colors, appearance, copy } = useTokens();
   const insets = useSafeAreaInsets();
   const base = appearance === "dark" ? DarkTheme : DefaultTheme;
   const navigationTheme = {
@@ -69,30 +70,30 @@ export function AppNavigator() {
         <Tab.Screen
           name="Home"
           component={HomeNavigator}
-          options={{ tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} /> }}
+          options={{ title: copy.tabs.home, tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} /> }}
         />
         <Tab.Screen
           name="Explore"
           component={ExploreNavigator}
-          options={{ tabBarIcon: ({ color, size }) => <Ionicons name="compass" color={color} size={size} /> }}
+          options={{ title: copy.tabs.explore, tabBarIcon: ({ color, size }) => <Ionicons name="compass" color={color} size={size} /> }}
         />
         <Tab.Screen
           name="Requests"
           component={RequestsNavigator}
           options={{
-            title: "My Requests",
+            title: copy.tabs.requests,
             tabBarIcon: ({ color, size }) => <Ionicons name="documents" color={color} size={size} />,
           }}
         />
         <Tab.Screen
           name="Notifications"
           component={NotificationsScreen}
-          options={{ tabBarIcon: ({ color, size }) => <Ionicons name="notifications" color={color} size={size} /> }}
+          options={{ title: copy.tabs.notifications, tabBarIcon: ({ color, size }) => <Ionicons name="notifications" color={color} size={size} /> }}
         />
         <Tab.Screen
           name="Profile"
           component={ProfileNavigator}
-          options={{ tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} /> }}
+          options={{ title: copy.tabs.profile, tabBarIcon: ({ color, size }) => <Ionicons name="person" color={color} size={size} /> }}
         />
       </Tab.Navigator>
     </NavigationContainer>
@@ -110,50 +111,51 @@ function stackScreenOptions(canvas: string, text: string) {
 }
 
 function HomeNavigator() {
-  const { colors } = useTokens();
+  const { colors, copy } = useTokens();
   const options = stackScreenOptions(colors.canvas, colors.text);
   return (
     <HomeStack.Navigator screenOptions={options}>
       <HomeStack.Screen name="HomeMain" component={HomeScreen} options={{ headerShown: false }} />
-      <HomeStack.Screen name="DailyWage" component={DailyWageScreen} options={{ title: "Daily wage labour" }} />
+      <HomeStack.Screen name="DailyWage" component={DailyWageScreen} options={{ title: copy.headers.labour }} />
     </HomeStack.Navigator>
   );
 }
 
 function ExploreNavigator() {
-  const { colors } = useTokens();
+  const { colors, copy } = useTokens();
   const options = stackScreenOptions(colors.canvas, colors.text);
   return (
     <ExploreStack.Navigator screenOptions={options}>
       <ExploreStack.Screen name="ExploreMain" component={ExploreScreen} options={{ headerShown: false }} />
-      <ExploreStack.Screen name="ServiceDetail" component={ServiceDetailScreen} options={{ title: "Service" }} />
-      <ExploreStack.Screen name="Professional" component={ProfessionalScreen} options={{ title: "Sample profile" }} />
+      <ExploreStack.Screen name="ServiceDetail" component={ServiceDetailScreen} options={{ title: copy.headers.service }} />
+      <ExploreStack.Screen name="Professional" component={ProfessionalScreen} options={{ title: copy.headers.sampleProfile }} />
     </ExploreStack.Navigator>
   );
 }
 
 function RequestsNavigator() {
-  const { colors } = useTokens();
+  const { colors, copy } = useTokens();
   const options = stackScreenOptions(colors.canvas, colors.text);
   return (
     <RequestsStack.Navigator screenOptions={options}>
       <RequestsStack.Screen name="RequestsMain" component={RequestsScreen} options={{ headerShown: false }} />
-      <RequestsStack.Screen name="RequestDetail" component={RequestDetailScreen} options={{ title: "Request" }} />
+      <RequestsStack.Screen name="RequestDetail" component={RequestDetailScreen} options={{ title: copy.headers.request }} />
     </RequestsStack.Navigator>
   );
 }
 
 function ProfileNavigator() {
-  const { colors } = useTokens();
+  const { colors, copy } = useTokens();
   const options = stackScreenOptions(colors.canvas, colors.text);
   return (
     <ProfileStack.Navigator screenOptions={options}>
       <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} options={{ headerShown: false }} />
-      <ProfileStack.Screen name="PersonalInfo" component={PersonalInfoScreen} options={{ title: "Personal information" }} />
-      <ProfileStack.Screen name="Addresses" component={AddressesScreen} options={{ title: "Saved addresses" }} />
-      <ProfileStack.Screen name="Language" component={LanguageScreen} options={{ title: "Language" }} />
-      <ProfileStack.Screen name="NotificationSettings" component={NotificationSettingsScreen} options={{ title: "Notifications" }} />
-      <ProfileStack.Screen name="Help" component={HelpScreen} options={{ title: "Help and support" }} />
+      <ProfileStack.Screen name="PersonalInfo" component={PersonalInfoScreen} options={{ title: copy.headers.personal }} />
+      <ProfileStack.Screen name="Addresses" component={AddressesScreen} options={{ title: copy.headers.addresses }} />
+      <ProfileStack.Screen name="Language" component={LanguageScreen} options={{ title: copy.headers.language }} />
+      <ProfileStack.Screen name="NotificationSettings" component={NotificationSettingsScreen} options={{ title: copy.headers.notificationSettings }} />
+      <ProfileStack.Screen name="Settings" component={SettingsScreen} options={{ title: copy.headers.settings }} />
+      <ProfileStack.Screen name="Help" component={HelpScreen} options={{ title: copy.headers.help }} />
     </ProfileStack.Navigator>
   );
 }

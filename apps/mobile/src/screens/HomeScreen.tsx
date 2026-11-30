@@ -4,22 +4,25 @@ import { Image, Modal, Pressable, ScrollView, TextInput, useWindowDimensions, Vi
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { categoryPhotos, heroPhoto, portraits } from "../assets/visuals";
-import { locations, professionals, serviceCategories } from "../content/customer";
-import { AppText, Chip, PressCard, Screen, SectionTitle, Surface, useTokens } from "../components/ui";
+import { locationIds, professionals, serviceCategories } from "../content/customer";
+import { fill } from "../i18n";
+import { AppText, Chip, PressCard, Screen, SectionTitle, useTokens } from "../components/ui";
 import type { HomeStackParamList } from "../navigation/types";
 
 type Props = NativeStackScreenProps<HomeStackParamList, "HomeMain">;
 
 export function HomeScreen({ navigation }: Props) {
-  const { colors, config, location, setLocation, weight } = useTokens();
+  const { colors, config, location, setLocation, weight, copy, language, setLanguage, appearance, setTheme } = useTokens();
   const { width } = useWindowDimensions();
   const [picker, setPicker] = useState(false);
   const cardWidth = Math.max(148, Math.min(176, width * 0.44));
-  const queryState = useState("");
-  const [query, setQuery] = queryState;
-  const people = professionals.filter((person) =>
-    `${person.name} ${person.role} ${person.skills.join(" ")}`.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const place = copy.locations[location];
+  const people = professionals.filter((person) => {
+    const profile = copy.professionals[person.id];
+    return `${person.name} ${profile.role} ${profile.skills.join(" ")}`.toLowerCase().includes(needle);
+  });
 
   return (
     <Screen>
@@ -28,28 +31,48 @@ export function HomeScreen({ navigation }: Props) {
           <Image source={heroPhoto} resizeMode="cover" style={{ width: "100%", height: 248 }} />
         </View>
         <View style={{ padding: config.layout.space.lg, gap: 8 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <View
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 12,
-                backgroundColor: colors.accent,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Ionicons name="home" size={18} color={colors.onAccent} />
+          <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1 }}>
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: colors.accent,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons name="home" size={18} color={colors.onAccent} />
+              </View>
+              <AppText size="lg" tone="hero" weight="bold">
+                {copy.common.brand}
+              </AppText>
             </View>
-            <AppText size="lg" tone="hero" weight="bold">
-              KaamSathi
-            </AppText>
+            <View style={{ alignItems: "flex-end", gap: 6 }}>
+              <HeaderChoice
+                options={[
+                  { id: "ne", label: copy.home.langNe },
+                  { id: "en", label: copy.home.langEn },
+                ]}
+                selected={language}
+                onSelect={setLanguage}
+              />
+              <HeaderChoice
+                options={[
+                  { id: "light", label: copy.settings.light, icon: "sunny" },
+                  { id: "dark", label: copy.settings.dark, icon: "moon" },
+                ]}
+                selected={appearance}
+                onSelect={setTheme}
+              />
+            </View>
           </View>
           <AppText size="xl" tone="hero" weight="bold">
-            Namaste
+            {copy.home.greeting}
           </AppText>
           <AppText size="sm" tone="heroMuted">
-            Your trusted partner for every job around {location}.
+            {fill(copy.home.partner, { place })}
           </AppText>
           <Pressable
             accessibilityRole="button"
@@ -68,7 +91,7 @@ export function HomeScreen({ navigation }: Props) {
           >
             <Ionicons name="location" size={16} color={colors.accent} />
             <AppText size="sm" tone="hero" weight="semibold">
-              {location}
+              {place}
             </AppText>
           </Pressable>
         </View>
@@ -91,7 +114,7 @@ export function HomeScreen({ navigation }: Props) {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search home services"
+          placeholder={copy.home.search}
           placeholderTextColor={colors.muted}
           style={{ flex: 1, color: colors.text, fontSize: config.typography.size.md, fontWeight: weight("medium") }}
         />
@@ -99,13 +122,13 @@ export function HomeScreen({ navigation }: Props) {
 
       <PressCard glow onPress={() => navigation.navigate("DailyWage")}>
         <AppText size="xs" tone="accent" weight="bold">
-          PLATFORM ASSIGNED
+          {copy.home.assigned}
         </AppText>
         <AppText size="lg" weight="bold">
-          Daily Wage Labour
+          {copy.home.labourTitle}
         </AppText>
         <AppText size="sm" tone="muted">
-          Tell us the job. KaamSathi arranges and sends the workers.
+          {copy.home.labourBody}
         </AppText>
       </PressCard>
 
@@ -115,17 +138,17 @@ export function HomeScreen({ navigation }: Props) {
         }
       >
         <AppText size="xs" tone="accent" weight="bold">
-          YOU CHOOSE
+          {copy.home.choose}
         </AppText>
         <AppText size="lg" weight="bold">
-          Home Services
+          {copy.home.servicesTitle}
         </AppText>
         <AppText size="sm" tone="muted">
-          Browse sample profiles and pick a specialist yourself.
+          {copy.home.servicesBody}
         </AppText>
       </PressCard>
 
-      <SectionTitle title="Popular categories" detail="Home services. Scroll sideways." />
+      <SectionTitle title={copy.home.categories} detail={copy.home.categoriesDetail} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={cardWidth + 12}>
         <View style={{ flexDirection: "row", gap: 12 }}>
           {serviceCategories.map((category) => (
@@ -150,10 +173,10 @@ export function HomeScreen({ navigation }: Props) {
               })}
             >
               <Image source={categoryPhotos[category.id]} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
-              <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 64, backgroundColor: colors.hero, opacity: 0.72 }} />
+              <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 72, backgroundColor: colors.hero, opacity: 0.72 }} />
               <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 12 }}>
                 <AppText size="sm" tone="hero" weight="bold">
-                  {category.label}
+                  {copy.categories[category.id].label}
                 </AppText>
               </View>
             </Pressable>
@@ -161,7 +184,7 @@ export function HomeScreen({ navigation }: Props) {
         </View>
       </ScrollView>
 
-      <SectionTitle title="Featured profiles" detail="Demo home-service previews. Not verified professionals." />
+      <SectionTitle title={copy.home.featured} detail={copy.home.featuredDetail} />
       {people.map((person) => (
         <PressCard
           key={person.id}
@@ -179,17 +202,17 @@ export function HomeScreen({ navigation }: Props) {
             <View style={{ flex: 1, gap: 2 }}>
               <AppText weight="bold">{person.name}</AppText>
               <AppText size="sm" tone="muted">
-                {person.role}
+                {copy.professionals[person.id].role}
               </AppText>
               <AppText size="xs" tone="accent" weight="semibold">
-                Demo rating {person.rating.toFixed(1)}
+                {fill(copy.home.demoRating, { rating: person.rating.toFixed(1) })}
               </AppText>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.muted} />
           </View>
         </PressCard>
       ))}
-      {people.length === 0 ? <AppText tone="muted">No sample profiles match that search.</AppText> : null}
+      {people.length === 0 ? <AppText tone="muted">{copy.home.noProfiles}</AppText> : null}
 
       <Modal transparent visible={picker} animationType="fade" onRequestClose={() => setPicker(false)}>
         <View style={{ flex: 1, justifyContent: "flex-end" }}>
@@ -203,11 +226,11 @@ export function HomeScreen({ navigation }: Props) {
               gap: 10,
             }}
           >
-            <AppText weight="bold">Choose a location</AppText>
-            {locations.map((item) => (
+            <AppText weight="bold">{copy.home.chooseLocation}</AppText>
+            {locationIds.map((item) => (
               <Chip
                 key={item}
-                label={item}
+                label={copy.locations[item]}
                 selected={item === location}
                 onPress={() => {
                   setLocation(item);
@@ -219,5 +242,53 @@ export function HomeScreen({ navigation }: Props) {
         </View>
       </Modal>
     </Screen>
+  );
+}
+
+function HeaderChoice<T extends string>({
+  options,
+  selected,
+  onSelect,
+}: {
+  options: { id: T; label: string; icon?: "sunny" | "moon" }[];
+  selected: T;
+  onSelect: (id: T) => void;
+}) {
+  const { colors, config } = useTokens();
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        borderRadius: config.radius.pill,
+        borderWidth: 1,
+        borderColor: colors.border,
+        overflow: "hidden",
+      }}
+    >
+      {options.map((option) => {
+        const active = option.id === selected;
+        return (
+          <Pressable
+            key={option.id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => onSelect(option.id)}
+            style={{
+              minHeight: 30,
+              paddingHorizontal: 8,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+              backgroundColor: active ? colors.accent : "transparent",
+            }}
+          >
+            {option.icon ? <Ionicons name={option.icon} size={12} color={active ? colors.onAccent : colors.heroText} /> : null}
+            <AppText size="xs" tone={active ? "onAccent" : "hero"} weight="bold">
+              {option.label}
+            </AppText>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }

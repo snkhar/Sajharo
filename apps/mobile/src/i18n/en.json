@@ -1,0 +1,464 @@
+{
+  "tabs": {
+    "home": "Home",
+    "explore": "Explore",
+    "requests": "My Requests",
+    "notifications": "Notifications",
+    "profile": "Profile"
+  },
+  "headers": {
+    "labour": "Daily wage labour",
+    "service": "Service",
+    "sampleProfile": "Sample profile",
+    "request": "Request",
+    "personal": "Personal information",
+    "addresses": "Saved addresses",
+    "language": "Language",
+    "notificationSettings": "Notifications",
+    "help": "Help and support",
+    "settings": "Settings"
+  },
+  "common": {
+    "demo": "DEMO",
+    "demoPreview": "Demo preview",
+    "selected": "Selected",
+    "tapToUse": "Tap to use",
+    "brand": "KaamSathi"
+  },
+  "locations": {
+    "kathmandu": "Kathmandu",
+    "lalitpur": "Lalitpur",
+    "bhaktapur": "Bhaktapur",
+    "pokhara": "Pokhara"
+  },
+  "home": {
+    "greeting": "Namaste",
+    "partner": "Your trusted partner for every job around {place}.",
+    "search": "Search home services",
+    "assigned": "PLATFORM ASSIGNED",
+    "labourTitle": "Daily Wage Labour",
+    "labourBody": "Tell us the job. KaamSathi arranges and sends the workers.",
+    "choose": "YOU CHOOSE",
+    "servicesTitle": "Home Services",
+    "servicesBody": "Browse sample profiles and pick a specialist yourself.",
+    "categories": "Popular categories",
+    "categoriesDetail": "Home services. Scroll sideways.",
+    "featured": "Featured profiles",
+    "featuredDetail": "Demo home-service previews. Not verified professionals.",
+    "demoRating": "Demo rating {rating}",
+    "noProfiles": "No sample profiles match that search.",
+    "chooseLocation": "Choose a location",
+    "langEn": "EN",
+    "langNe": "नेपाली"
+  },
+  "labour": {
+    "title": "Request a crew",
+    "body": "KaamSathi arranges and sends the workers. You describe the job. You do not browse or choose individual workers.",
+    "note": "Nothing in this form is saved or sent.",
+    "category": "Work category",
+    "workers": "Number of workers",
+    "location": "Work location",
+    "locationPlaceholder": "Where should the crew go?",
+    "date": "Required date",
+    "datePlaceholder": "YYYY-MM-DD",
+    "time": "Starting time",
+    "timePlaceholder": "HH:MM",
+    "duration": "Duration",
+    "hours": "Hours",
+    "days": "Days",
+    "hoursUnit": "hours",
+    "daysUnit": "days",
+    "notes": "Additional instructions",
+    "notesPlaceholder": "Optional notes for the crew",
+    "customPlaceholder": "Describe the work",
+    "submit": "Preview labour request",
+    "edit": "Edit request",
+    "preview": "Demo only. KaamSathi would arrange {workers} worker(s) for {label} in {place}, starting {date} at {time} for {duration} {unit}. No request was sent.",
+    "errors": {
+      "category": "Choose a work category.",
+      "custom": "Describe the custom work in at least 3 characters.",
+      "workers": "Choose between 1 and 50 workers.",
+      "place": "Enter the work location.",
+      "date": "Enter today or a future date as YYYY-MM-DD.",
+      "time": "Enter a start time as HH:MM.",
+      "duration": "Duration must be at least 1."
+    }
+  },
+  "work": {
+    "construction": "Construction labour",
+    "loading": "Loading and unloading",
+    "shifting": "House shifting",
+    "cleaning": "Cleaning labour",
+    "farming": "Farming and agricultural work",
+    "event": "Event helpers",
+    "general": "General labour",
+    "other": "Other"
+  },
+  "explore": {
+    "title": "Home services",
+    "body": "Choose a sample specialist. This flow does not assign a daily-wage crew.",
+    "search": "Search services or profiles",
+    "filters": "Filters",
+    "filtersDetail": "Demo filters only.",
+    "all": "All",
+    "topRated": "Demo rating 4.8+",
+    "categories": "Categories",
+    "profiles": "Sample profiles",
+    "profilesDetail": "Not verified professionals.",
+    "noProfiles": "No sample profiles match these filters.",
+    "missingCategory": "That sample category is not available.",
+    "visitIncludes": "What a visit can include",
+    "detailNote": "Home-service preview. Daily-wage labour uses a separate request and does not show these profiles.",
+    "detailProfiles": "Demo data only.",
+    "noCategoryProfile": "No sample profile is attached to this category yet.",
+    "missingProfile": "That sample profile is not available.",
+    "experience": "Experience",
+    "skills": "Skills",
+    "pricing": "Pricing",
+    "availability": "Availability",
+    "requestTitle": "Request this sample profile",
+    "requestDetail": "This does not create a booking.",
+    "datePlaceholder": "Preferred date YYYY-MM-DD",
+    "notePlaceholder": "Optional note",
+    "dateError": "Enter a preferred date as YYYY-MM-DD.",
+    "submit": "Preview service request",
+    "reviews": "Demo rating {rating} · {count} sample reviews",
+    "preview": "Demo only. A request for {name} on {date} was not sent."
+  },
+  "categories": {
+    "plumbing": {
+      "label": "Plumbing",
+      "summary": "Leaks, fittings, and bathroom or kitchen pipe work.",
+      "includes": ["Leak checks", "Tap and pipe fitting", "Blocked drain visits"]
+    },
+    "electrical": {
+      "label": "Electrical",
+      "summary": "Wiring, switches, and small electrical repairs.",
+      "includes": ["Outlet and switch work", "Light fitting", "Wiring checks"]
+    },
+    "cleaning": {
+      "label": "Cleaning",
+      "summary": "Home cleaning by a specialist you choose.",
+      "includes": ["Kitchen and bath", "Floor cleaning", "Move-out refresh"]
+    },
+    "carpentry": {
+      "label": "Carpentry",
+      "summary": "Wood repair, fitting, and small furniture work.",
+      "includes": ["Door and frame fitting", "Shelf repair", "Wood finishing"]
+    },
+    "painting": {
+      "label": "Painting",
+      "summary": "Interior wall painting and touch-ups.",
+      "includes": ["Wall prep", "Roller painting", "Small touch-ups"]
+    },
+    "appliance": {
+      "label": "Appliance Repair",
+      "summary": "Repair visits for home appliances.",
+      "includes": ["Washer checks", "Basic appliance diagnosis", "Part inspection"]
+    },
+    "ac": {
+      "label": "AC Repair",
+      "summary": "Split air-conditioner service and repair.",
+      "includes": ["Filter cleaning", "Cooling checks", "Indoor unit service"]
+    },
+    "shifting": {
+      "label": "Home Shifting",
+      "summary": "Household moving with a specialist crew preview.",
+      "includes": ["Packing help", "Furniture moving", "Local transport"]
+    }
+  },
+  "professionals": {
+    "rajesh": {
+      "role": "Plumber",
+      "experience": "5+ years sample experience",
+      "skills": ["Pipe fitting", "Leak repair", "Bathroom fixtures"],
+      "price": "Pricing is not live yet",
+      "availability": "Availability is not connected yet",
+      "summary": "Sample home-service profile for plumbing. This person is not a verified KaamSathi professional."
+    },
+    "sita": {
+      "role": "Cleaner",
+      "experience": "4+ years sample experience",
+      "skills": ["Home cleaning", "Kitchen detail", "Move-out clean"],
+      "price": "Pricing is not live yet",
+      "availability": "Availability is not connected yet",
+      "summary": "Sample home-service profile for cleaning. This person is not a verified KaamSathi professional."
+    },
+    "amit": {
+      "role": "Electrician",
+      "experience": "6+ years sample experience",
+      "skills": ["Wiring", "Switch repair", "Light installation"],
+      "price": "Pricing is not live yet",
+      "availability": "Availability is not connected yet",
+      "summary": "Sample home-service profile for electrical work. This person is not a verified KaamSathi professional."
+    }
+  },
+  "requests": {
+    "title": "My requests",
+    "note": "Sample booking history. These requests were not sent to KaamSathi.",
+    "empty": "No sample requests in this view.",
+    "missing": "That sample request is not available.",
+    "detailNote": "Status tracking uses sample data only.",
+    "filters": {
+      "all": "History",
+      "active": "Active",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "flow": {
+      "labour": "DAILY WAGE",
+      "home": "HOME SERVICE"
+    },
+    "labourActive": {
+      "title": "Construction labour",
+      "when": "12 Dec 2026 · 08:00 · 4 workers",
+      "summary": "Demo active request. KaamSathi would arrange the crew. No worker profiles were selected.",
+      "steps": ["Preview created", "KaamSathi reviewing the job", "Crew arranged", "Work finished"]
+    },
+    "homeActive": {
+      "title": "Plumbing · sample profile",
+      "when": "14 Dec 2026 · 10:30",
+      "summary": "Demo home-service request for a sample profile. Nothing was booked.",
+      "steps": ["Preview created", "Waiting for a real booking system", "Visit completed"]
+    },
+    "homeDone": {
+      "title": "Cleaning · sample profile",
+      "when": "2 Nov 2026 · 09:00",
+      "summary": "Demo completed request. This visit did not happen.",
+      "steps": ["Preview created", "Marked complete in sample data"]
+    },
+    "labourCancelled": {
+      "title": "Event helpers",
+      "when": "20 Nov 2026 · 16:00 · 6 workers",
+      "summary": "Demo cancelled request. No crew was sent.",
+      "steps": ["Preview created", "Cancelled in sample data"]
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "note": "Illustrative messages. Nothing here was delivered by a live service.",
+    "n1": {
+      "time": "Today",
+      "title": "Sample crew update",
+      "body": "A daily-wage preview would show here when KaamSathi assigns a crew."
+    },
+    "n2": {
+      "time": "Yesterday",
+      "title": "Sample home-service note",
+      "body": "Professional requests stay separate from daily-wage labour."
+    },
+    "n3": {
+      "time": "This week",
+      "title": "This inbox is illustrative",
+      "body": "No live notifications are connected yet."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "demoNote": "Demo profile. This is not a signed-in account.",
+    "sampleName": "Sample customer",
+    "personal": "Personal information",
+    "addresses": "Saved addresses",
+    "addressesDetail": "Sample places",
+    "settings": "Settings",
+    "help": "Help and support",
+    "helpDetail": "Sample contact",
+    "personalNote": "Edits stay in this preview. They are not saved to an account.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "saveProfile": "Keep in this preview",
+    "profileInvalid": "Enter a name and an email address.",
+    "profileSaved": "Updated in this preview only.",
+    "addressNote": "Addresses are sample data plus anything you add in this preview.",
+    "label": "Label",
+    "address": "Address",
+    "addAddress": "Add preview address",
+    "addressInvalid": "Enter a label and an address.",
+    "addressSaved": "Added in this preview only.",
+    "sampleAddressNote": "Sample address",
+    "previewAddressNote": "Saved in this preview only",
+    "samples": {
+      "home": "Home",
+      "homeLine": "Pulchowk, Lalitpur",
+      "site": "Work site",
+      "siteLine": "New Baneshwor, Kathmandu"
+    },
+    "languageNote": "The whole app switches as soon as you choose a language.",
+    "english": "English",
+    "nepali": "नेपाली",
+    "noticeNote": "These switches do not register a device or send messages.",
+    "noticeTitle": "Preview notifications",
+    "noticeOn": "The sample inbox stays visible.",
+    "noticeOff": "The sample inbox is marked off.",
+    "helpNote": "Support details below are sample contact text from the brand preview.",
+    "call": "Call",
+    "emailLabel": "Email",
+    "flowsTitle": "Daily wage and home services",
+    "flowsBody": "Daily-wage customers request a crew. Home-service customers choose a sample profile. The two flows stay separate."
+  },
+  "settings": {
+    "intro": "Language, appearance, and preview preferences for this phone.",
+    "language": "Language",
+    "languageDetail": "English or Nepali. The app updates immediately.",
+    "appearance": "Appearance",
+    "appearanceDetail": "Light uses KaamSathi Premium Light. Dark uses KaamSathi Futuristic.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "systemDetail": "Follows the appearance of this phone.",
+    "notifications": "Notification preferences",
+    "aboutTitle": "About KaamSathi",
+    "aboutBody": "KaamSathi arranges daily-wage crews and shows sample profiles for home services. This customer app is a preview. Sign-in, payments, and live booking are not connected.",
+    "version": "App version {version}",
+    "workerTitle": "Worker app",
+    "workerDetail": "Open the separate demo workspace for workers."
+  },
+  "worker": {
+    "tabs": {
+      "home": "Home",
+      "requests": "Requests",
+      "jobs": "Jobs",
+      "earnings": "Earnings",
+      "profile": "Profile"
+    },
+    "gate": {
+      "loginTitle": "Worker sign in",
+      "loginBody": "This screen is a preview. It does not contact a server or create an account.",
+      "phone": "Mobile number",
+      "phonePlaceholder": "98XXXXXXXX",
+      "continueDemo": "Continue to demo workspace",
+      "phoneError": "Enter a mobile number with at least 8 digits.",
+      "create": "Create a worker profile",
+      "registerTitle": "Worker registration",
+      "registerBody": "Details stay on this phone. Nothing is submitted for verification.",
+      "name": "Full name",
+      "email": "Email",
+      "city": "City",
+      "category": "Main category",
+      "experience": "Years of experience",
+      "skills": "Skills",
+      "saveProfile": "Save profile on this phone",
+      "nameError": "Enter the worker's name.",
+      "emailError": "Enter an email address.",
+      "haveProfile": "I already have a demo profile"
+    },
+    "home": {
+      "title": "Worker home",
+      "body": "Set each service yourself. One switch does not control both.",
+      "overall": "Overall availability",
+      "updated": "Last update {time}",
+      "dailyTitle": "Daily Wage Labour",
+      "dailyBody": "Away means you are not offered new crew assignments.",
+      "homeTitle": "Home Services",
+      "homeBody": "Away means you are not offered new home-service visits.",
+      "current": "Current job",
+      "noCurrent": "No job is assigned or in progress.",
+      "openJob": "Open job"
+    },
+    "availability": {
+      "active": "Active",
+      "away": "Away"
+    },
+    "overall": {
+      "both_active": "Active for both services",
+      "daily_wage_only": "Active for daily wage only",
+      "home_service_only": "Active for home services only",
+      "away": "Away for both services"
+    },
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "assigned": "Assigned",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    },
+    "track": {
+      "daily_wage": "Daily wage",
+      "home_service": "Home service"
+    },
+    "categories": {
+      "general_labour": "General labour",
+      "plumbing": "Plumbing",
+      "electrical": "Electrical",
+      "carpentry": "Carpentry",
+      "painting": "Painting",
+      "cleaning": "Cleaning",
+      "appliance": "Appliance repair",
+      "ac": "AC repair",
+      "shifting": "Home shifting"
+    },
+    "skills": {
+      "loading": "Loading and unloading",
+      "cleaning": "Home cleaning",
+      "pipes": "Pipe fitting",
+      "wiring": "Wiring",
+      "wood": "Wood fitting",
+      "paint": "Wall painting",
+      "appliance": "Appliance checks",
+      "ac": "AC service"
+    },
+    "requests": {
+      "title": "Job requests",
+      "note": "Sample requests. Accept is blocked when that service is Away.",
+      "empty": "No pending requests.",
+      "accept": "Accept",
+      "reject": "Reject",
+      "awayBlock": "Set this service to Active before accepting a new request.",
+      "accepted": "Accepted in this preview. Your availability was not changed.",
+      "rejected": "Rejected in this preview. Your availability was not changed."
+    },
+    "jobs": {
+      "title": "Assigned jobs",
+      "note": "Accepted, assigned, and in-progress jobs stay here.",
+      "empty": "No active jobs.",
+      "history": "Work history",
+      "historyEmpty": "No finished or closed jobs.",
+      "assign": "Mark assigned",
+      "start": "Start work",
+      "complete": "Mark completed",
+      "cancel": "Cancel job",
+      "detailNote": "Completing or cancelling a job does not change Active or Away.",
+      "missing": "That sample job is not available.",
+      "availabilityNow": "Availability stays {daily} for daily wage and {home} for home services."
+    },
+    "earnings": {
+      "title": "Earnings",
+      "note": "Sample amounts only. No payout is sent and no payment account is connected.",
+      "total": "Sample total",
+      "completed": "Completed jobs in this preview",
+      "empty": "No completed sample jobs yet.",
+      "amount": "Rs {amount}"
+    },
+    "profile": {
+      "title": "Worker profile",
+      "demo": "Demo worker. This is not a verified KaamSathi account.",
+      "personal": "Personal details",
+      "skills": "Skills and categories",
+      "verification": "Verification status",
+      "settings": "Settings",
+      "id": "Worker ID",
+      "experience": "{years} years in this preview",
+      "verificationBody": "Status is sample data. This phone cannot mark a worker as verified.",
+      "not_submitted": "Not submitted",
+      "pending_review": "Pending review",
+      "save": "Keep on this phone",
+      "saved": "Updated in this preview only.",
+      "customerApp": "Back to customer app",
+      "leave": "Leave this demo session",
+      "left": "The demo session is closed on this phone. Availability is kept."
+    },
+    "jobsCopy": {
+      "reqLabour": { "title": "Site labour, Kalanki", "when": "2 Dec 2026 · 07:30" },
+      "reqHome": { "title": "Cleaning visit, Lalitpur", "when": "3 Dec 2026 · 10:00" },
+      "jobAccepted": { "title": "Loading crew, Thankot", "when": "1 Dec 2026 · 09:00" },
+      "jobAssigned": { "title": "Kitchen cleaning, Bhaktapur", "when": "30 Nov 2026 · 14:00" },
+      "jobActive": { "title": "Construction labour, Kirtipur", "when": "30 Nov 2026 · 08:00" },
+      "jobDone": { "title": "Move-out cleaning, Pokhara", "when": "18 Nov 2026 · 11:00" },
+      "jobOld": { "title": "Warehouse loading, Kathmandu", "when": "12 Nov 2026 · 06:30" },
+      "jobCancelled": { "title": "Event helpers, Lalitpur", "when": "20 Nov 2026 · 16:00" }
+    }
+  }
+}

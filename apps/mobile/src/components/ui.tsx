@@ -84,7 +84,7 @@ export function AppText({
 }
 
 export function DemoNote({ children }: { children: string }) {
-  const { colors, config } = useTokens();
+  const { colors, config, copy } = useTokens();
   return (
     <View
       style={{
@@ -95,7 +95,7 @@ export function DemoNote({ children }: { children: string }) {
       }}
     >
       <AppText size="xs" tone="text" weight="bold">
-        DEMO
+        {copy.common.demo}
       </AppText>
       <Text style={{ color: colors.text, fontSize: config.typography.size.sm, lineHeight: 18 }}>{children}</Text>
     </View>
@@ -145,7 +145,14 @@ export function PrimaryButton({
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
-      <Text style={{ color: colors.onAccent, fontSize: config.typography.size.md, fontWeight: weight("bold") }}>
+      <Text
+        style={{
+          color: colors.onAccent,
+          fontSize: config.typography.size.md,
+          lineHeight: config.typography.size.md * config.typography.lineHeight.normal,
+          fontWeight: weight("bold"),
+        }}
+      >
         {label}
       </Text>
     </Pressable>
@@ -168,7 +175,16 @@ export function GhostButton({ label, onPress }: { label: string; onPress: () => 
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      <Text style={{ color: colors.text, fontWeight: weight("semibold") }}>{label}</Text>
+      <Text
+        style={{
+          color: colors.text,
+          fontSize: config.typography.size.md,
+          lineHeight: config.typography.size.md * config.typography.lineHeight.normal,
+          fontWeight: weight("semibold"),
+        }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -202,6 +218,7 @@ export function Chip({
         style={{
           color: selected ? colors.onAccent : colors.text,
           fontSize: config.typography.size.sm,
+          lineHeight: config.typography.size.sm * config.typography.lineHeight.normal,
           fontWeight: weight("semibold"),
         }}
       >

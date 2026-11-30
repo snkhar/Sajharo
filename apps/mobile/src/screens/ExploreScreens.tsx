@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { Image, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { categoryPhotos, portraits } from "../assets/visuals";
-import { professionals, serviceCategories, type DemoProfessional } from "../content/customer";
+import { categoryPhotos, portraits, type CategoryPhotoKey } from "../assets/visuals";
+import { professionals, serviceCategories, type DemoProfessional, type ProfessionalId } from "../content/customer";
+import { fill } from "../i18n";
 import { AppText, Chip, ChipRow, DemoNote, PressCard, PrimaryButton, Screen, SectionTitle, Surface, useTokens } from "../components/ui";
 import type { ExploreStackParamList } from "../navigation/types";
 
@@ -11,15 +12,27 @@ type ExploreProps = NativeStackScreenProps<ExploreStackParamList, "ExploreMain">
 type DetailProps = NativeStackScreenProps<ExploreStackParamList, "ServiceDetail">;
 type ProfileProps = NativeStackScreenProps<ExploreStackParamList, "Professional">;
 
+function isCategory(id: string): id is CategoryPhotoKey {
+  return serviceCategories.some((item) => item.id === id);
+}
+
+function isProfessional(id: string): id is ProfessionalId {
+  return professionals.some((item) => item.id === id);
+}
+
 export function ExploreScreen({ navigation }: ExploreProps) {
-  const { colors, config, weight } = useTokens();
+  const { colors, config, weight, copy } = useTokens();
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState<string>("all");
   const [topRated, setTopRated] = useState(false);
   const needle = query.trim().toLowerCase();
-  const categories = serviceCategories.filter((item) => item.label.toLowerCase().includes(needle));
+  const categories = serviceCategories.filter((item) => {
+    const category = copy.categories[item.id];
+    return `${category.label} ${category.summary}`.toLowerCase().includes(needle);
+  });
   const people = professionals.filter((person) => {
-    const matchesQuery = `${person.name} ${person.role} ${person.skills.join(" ")}`.toLowerCase().includes(needle);
+    const profile = copy.professionals[person.id];
+    const matchesQuery = `${person.name} ${profile.role} ${profile.skills.join(" ")}`.toLowerCase().includes(needle);
     const matchesCategory = categoryId === "all" || person.categoryId === categoryId;
     const matchesRating = !topRated || person.rating >= 4.8;
     return matchesQuery && matchesCategory && matchesRating;
@@ -28,9 +41,9 @@ export function ExploreScreen({ navigation }: ExploreProps) {
   return (
     <Screen>
       <AppText size="xl" weight="bold">
-        Home services
+        {copy.explore.title}
       </AppText>
-      <AppText tone="muted">Choose a sample specialist. This flow does not assign a daily-wage crew.</AppText>
+      <AppText tone="muted">{copy.explore.body}</AppText>
       <View
         style={{
           flexDirection: "row",
@@ -48,70 +61,77 @@ export function ExploreScreen({ navigation }: ExploreProps) {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Search services or profiles"
+          placeholder={copy.explore.search}
           placeholderTextColor={colors.muted}
           style={{ flex: 1, color: colors.text, fontSize: config.typography.size.md, fontWeight: weight("medium") }}
         />
       </View>
-      <SectionTitle title="Filters" detail="Demo filters only." />
+      <SectionTitle title={copy.explore.filters} detail={copy.explore.filtersDetail} />
       <ChipRow>
-        <Chip label="All" selected={categoryId === "all"} onPress={() => setCategoryId("all")} />
+        <Chip label={copy.explore.all} selected={categoryId === "all"} onPress={() => setCategoryId("all")} />
         {serviceCategories.map((item) => (
-          <Chip key={item.id} label={item.label} selected={categoryId === item.id} onPress={() => setCategoryId(item.id)} />
+          <Chip
+            key={item.id}
+            label={copy.categories[item.id].label}
+            selected={categoryId === item.id}
+            onPress={() => setCategoryId(item.id)}
+          />
         ))}
       </ChipRow>
-      <Chip label="Demo rating 4.8+" selected={topRated} onPress={() => setTopRated((value) => !value)} />
+      <Chip label={copy.explore.topRated} selected={topRated} onPress={() => setTopRated((value) => !value)} />
 
-      <SectionTitle title="Categories" />
+      <SectionTitle title={copy.explore.categories} />
       {categories.map((category) => (
         <PressCard key={category.id} onPress={() => navigation.navigate("ServiceDetail", { categoryId: category.id })}>
           <View style={{ flexDirection: "row", gap: 12 }}>
             <Image source={categoryPhotos[category.id]} style={{ width: 84, height: 84, borderRadius: config.radius.md }} />
             <View style={{ flex: 1, gap: 4 }}>
-              <AppText weight="bold">{category.label}</AppText>
+              <AppText weight="bold">{copy.categories[category.id].label}</AppText>
               <AppText size="sm" tone="muted">
-                {category.summary}
+                {copy.categories[category.id].summary}
               </AppText>
             </View>
           </View>
         </PressCard>
       ))}
 
-      <SectionTitle title="Sample profiles" detail="Not verified professionals." />
+      <SectionTitle title={copy.explore.profiles} detail={copy.explore.profilesDetail} />
       {people.map((person) => (
         <ProfessionalRow key={person.id} person={person} onPress={() => navigation.navigate("Professional", { professionalId: person.id })} />
       ))}
-      {people.length === 0 ? <AppText tone="muted">No sample profiles match these filters.</AppText> : null}
+      {people.length === 0 ? <AppText tone="muted">{copy.explore.noProfiles}</AppText> : null}
     </Screen>
   );
 }
 
 export function ServiceDetailScreen({ route, navigation }: DetailProps) {
-  const category = serviceCategories.find((item) => item.id === route.params.categoryId);
-  const people = professionals.filter((person) => person.categoryId === route.params.categoryId);
-  if (!category) {
+  const { copy, config } = useTokens();
+  const categoryId = isCategory(route.params.categoryId) ? route.params.categoryId : undefined;
+  const category = categoryId ? copy.categories[categoryId] : undefined;
+  const people = professionals.filter((person) => person.categoryId === categoryId);
+  if (!category || !categoryId) {
     return (
       <Screen>
-        <AppText>That sample category is not available.</AppText>
+        <AppText>{copy.explore.missingCategory}</AppText>
       </Screen>
     );
   }
   return (
     <Screen>
-      <Image source={categoryPhotos[category.id]} style={{ width: "100%", height: 220, borderRadius: 24 }} />
+      <Image source={categoryPhotos[categoryId]} style={{ width: "100%", height: 220, borderRadius: config.radius.xl }} />
       <AppText size="xl" weight="bold">
         {category.label}
       </AppText>
       <AppText tone="muted">{category.summary}</AppText>
-      <DemoNote>Home-service preview. Daily-wage labour uses a separate request and does not show these profiles.</DemoNote>
-      <SectionTitle title="What a visit can include" />
+      <DemoNote>{copy.explore.detailNote}</DemoNote>
+      <SectionTitle title={copy.explore.visitIncludes} />
       {category.includes.map((item) => (
         <Surface key={item}>
           <AppText weight="semibold">{item}</AppText>
         </Surface>
       ))}
-      <SectionTitle title="Sample profiles" detail="Demo data only." />
-      {people.length === 0 ? <AppText tone="muted">No sample profile is attached to this category yet.</AppText> : null}
+      <SectionTitle title={copy.explore.profiles} detail={copy.explore.detailProfiles} />
+      {people.length === 0 ? <AppText tone="muted">{copy.explore.noCategoryProfile}</AppText> : null}
       {people.map((person) => (
         <ProfessionalRow key={person.id} person={person} onPress={() => navigation.navigate("Professional", { professionalId: person.id })} />
       ))}
@@ -120,72 +140,75 @@ export function ServiceDetailScreen({ route, navigation }: DetailProps) {
 }
 
 export function ProfessionalScreen({ route }: ProfileProps) {
-  const { colors, config } = useTokens();
+  const { colors, config, copy } = useTokens();
   const person = useMemo(
-    () => professionals.find((item) => item.id === route.params.professionalId),
+    () => (isProfessional(route.params.professionalId) ? professionals.find((item) => item.id === route.params.professionalId) : undefined),
     [route.params.professionalId],
   );
   const [date, setDate] = useState("");
   const [note, setNote] = useState("");
-  const [error, setError] = useState("");
-  const [preview, setPreview] = useState("");
+  const [showError, setShowError] = useState(false);
+  const [ready, setReady] = useState(false);
   if (!person) {
     return (
       <Screen>
-        <AppText>That sample profile is not available.</AppText>
+        <AppText>{copy.explore.missingProfile}</AppText>
       </Screen>
     );
   }
+  const profile = copy.professionals[person.id];
 
   function previewRequest() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      setPreview("");
-      setError("Enter a preferred date as YYYY-MM-DD.");
+      setReady(false);
+      setShowError(true);
       return;
     }
-    setError("");
-    setPreview(`Demo only. A request for ${person?.name} on ${date} was not sent.`);
+    setShowError(false);
+    setReady(true);
   }
+
+  const preview = ready && person ? fill(copy.explore.preview, { name: person.name, date }) : "";
 
   return (
     <Screen>
-      <Image source={categoryPhotos[person.categoryId]} style={{ width: "100%", height: 200, borderRadius: 24 }} />
+      <Image source={categoryPhotos[person.categoryId]} style={{ width: "100%", height: 200, borderRadius: config.radius.xl }} />
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
         <Image source={portraits[person.portrait]} style={{ width: 72, height: 80, borderRadius: config.radius.md }} />
         <View style={{ flex: 1, gap: 2 }}>
           <AppText size="lg" weight="bold">
             {person.name}
           </AppText>
-          <AppText tone="muted">{person.role}</AppText>
+          <AppText tone="muted">{profile.role}</AppText>
           <AppText size="sm" tone="accent" weight="bold">
-            Demo rating {person.rating.toFixed(1)} · {person.reviews} sample reviews
+            {fill(copy.explore.reviews, { rating: person.rating.toFixed(1), count: person.reviews })}
           </AppText>
         </View>
       </View>
-      <DemoNote>{person.summary}</DemoNote>
+      <DemoNote>{profile.summary}</DemoNote>
       <Surface>
-        <AppText weight="semibold">Experience</AppText>
-        <AppText tone="muted">{person.experience}</AppText>
+        <AppText weight="semibold">{copy.explore.experience}</AppText>
+        <AppText tone="muted">{profile.experience}</AppText>
       </Surface>
-      <SectionTitle title="Skills" />
+      <SectionTitle title={copy.explore.skills} />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {person.skills.map((skill) => (
+        {profile.skills.map((skill) => (
           <Chip key={skill} label={skill} />
         ))}
       </View>
       <Surface>
-        <AppText weight="semibold">Pricing</AppText>
-        <AppText tone="muted">{person.pricePlaceholder}</AppText>
+        <AppText weight="semibold">{copy.explore.pricing}</AppText>
+        <AppText tone="muted">{profile.price}</AppText>
       </Surface>
       <Surface>
-        <AppText weight="semibold">Availability</AppText>
-        <AppText tone="muted">{person.availabilityPlaceholder}</AppText>
+        <AppText weight="semibold">{copy.explore.availability}</AppText>
+        <AppText tone="muted">{profile.availability}</AppText>
       </Surface>
-      <SectionTitle title="Request this sample profile" detail="This does not create a booking." />
+      <SectionTitle title={copy.explore.requestTitle} detail={copy.explore.requestDetail} />
       <TextInput
         value={date}
         onChangeText={setDate}
-        placeholder="Preferred date YYYY-MM-DD"
+        placeholder={copy.explore.datePlaceholder}
         placeholderTextColor={colors.muted}
         style={{
           minHeight: 48,
@@ -200,7 +223,7 @@ export function ProfessionalScreen({ route }: ProfileProps) {
       <TextInput
         value={note}
         onChangeText={setNote}
-        placeholder="Optional note"
+        placeholder={copy.explore.notePlaceholder}
         placeholderTextColor={colors.muted}
         style={{
           minHeight: 80,
@@ -214,11 +237,11 @@ export function ProfessionalScreen({ route }: ProfileProps) {
           textAlignVertical: "top",
         }}
       />
-      {error ? <AppText tone="accent">{error}</AppText> : null}
-      <PrimaryButton label="Preview service request" onPress={previewRequest} />
+      {showError ? <AppText tone="accent">{copy.explore.dateError}</AppText> : null}
+      <PrimaryButton label={copy.explore.submit} onPress={previewRequest} />
       {preview ? (
         <Surface glow>
-          <AppText weight="bold">Demo preview</AppText>
+          <AppText weight="bold">{copy.common.demoPreview}</AppText>
           <AppText size="sm">{preview}</AppText>
           {note.trim() ? <AppText size="sm" tone="muted">{note.trim()}</AppText> : null}
         </Surface>
@@ -228,7 +251,7 @@ export function ProfessionalScreen({ route }: ProfileProps) {
 }
 
 function ProfessionalRow({ person, onPress }: { person: DemoProfessional; onPress: () => void }) {
-  const { config, colors } = useTokens();
+  const { config, colors, copy } = useTokens();
   return (
     <PressCard onPress={onPress}>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
@@ -236,10 +259,10 @@ function ProfessionalRow({ person, onPress }: { person: DemoProfessional; onPres
         <View style={{ flex: 1 }}>
           <AppText weight="bold">{person.name}</AppText>
           <AppText size="sm" tone="muted">
-            {person.role}
+            {copy.professionals[person.id].role}
           </AppText>
           <AppText size="xs" tone="accent" weight="semibold">
-            Demo rating {person.rating.toFixed(1)}
+            {fill(copy.home.demoRating, { rating: person.rating.toFixed(1) })}
           </AppText>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.muted} />
