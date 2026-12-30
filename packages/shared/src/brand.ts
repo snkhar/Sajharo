@@ -1,4 +1,4 @@
 export const brand = {
-  name: "KaamSathi",
-  tagline: "Your Trusted Partner for Every Job.",
+  name: "Sajharo",
+  tagline: "Find a worker near you. Call them directly.",
 } as const;

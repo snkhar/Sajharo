@@ -1,10 +1,10 @@
-# KaamSathi
+# Sajharo
 
-KaamSathi — Your Trusted Partner for Every Job.
+काम छ? कामदार यहीँ छन्।
 
-यह रिपॉजिटरी KaamSathi मार्केटप्लेस की नींव है: customer web, Android/iOS mobile, और बाद में जुड़ने वाला centralized admin, एक shared backend के साथ।
+Sajharo is a free place for workers and customers in Nepal to find each other. Workers list themselves, customers call them directly, and no company sits in between. This repository holds the customer website, the customer and worker mobile app, shared TypeScript packages, and a place for database migrations.
 
-This repository is the foundation for a multi-platform service marketplace. It contains the customer website, the customer and worker mobile app, shared TypeScript packages, and a place for Supabase migrations. Accounts, bookings, payments, and the admin dashboard are intentionally not built yet.
+The project was first built as KaamSathi, so the repository and the internal `@kaamsathi/*` package names still use that name.
 
 ## Stack
 
@@ -95,15 +95,24 @@ The website is served at [http://localhost:3000](http://localhost:3000).
 
 Windows can develop and bundle the iOS app, but it cannot launch the iOS Simulator.
 
-## Design system
+## Website
 
-The homepage reads one active preset. Change `activeDesignPresetId` in `packages/shared/src/design/active.ts`.
+| Page | Path |
+| --- | --- |
+| Home | `/` |
+| Find workers, by trade and city | `/workers` |
+| Worker profile with phone number | `/workers/[id]` |
+| Free listing form | `/list-yourself` |
+| Jobs | `/jobs` |
+| Post a job | `/post-a-job` |
 
-- `futuristic` — KaamSathi Futuristic, the default. Deep navy hero, fresh green accent, glass category cards.
-- `minimal` — KaamSathi Minimal, a light and flatter layout.
-- `premium-light` — KaamSathi Premium Light, warm light surfaces with a navy footer.
+Colours and layout live in `apps/web/src/app/globals.css`. Trades and cities are in `apps/web/src/content/trades.ts`, sample people and jobs are in `apps/web/src/content/samples.ts`, and the worker drawings are in `apps/web/public/workers.svg`.
 
-Tokens, section order, hero layout, motion, and component styles live in `packages/shared/src/design`. The web app turns the active preset into CSS variables. Homepage copy lives in `apps/web/src/content/home.ts`. The same token object is available to the React Native app through `@kaamsathi/shared`.
+Until a database is connected, `apps/web/src/components/marketplace.tsx` keeps new listings and jobs in memory. They disappear when the page reloads.
+
+## Mobile design system
+
+The mobile app reads design presets from `packages/shared/src/design`. Change `activeDesignPresetId` in `active.ts` to switch between `futuristic`, `minimal` and `premium-light`.
 
 ## Backend
 
@@ -114,7 +123,7 @@ Tokens, section order, hero layout, motion, and component styles live in `packag
 Included now:
 
 - npm workspace
-- customer web shell
+- website in the Sajharo design, on sample data
 - Android and iOS mobile shell
 - shared design system, types, validation, and public config reader
 - environment templates

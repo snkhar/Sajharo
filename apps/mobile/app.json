@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "KaamSathi",
-    "slug": "kaamsathi",
-    "scheme": "kaamsathi",
+    "name": "Sajharo",
+    "slug": "sajharo",
+    "scheme": "sajharo",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.kaamsathi.app"
+      "bundleIdentifier": "com.sajharo.app"
     },
     "android": {
-      "package": "com.kaamsathi.app",
+      "package": "com.sajharo.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
