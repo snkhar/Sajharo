@@ -4,7 +4,7 @@
 
 Sajharo is a free place for workers and customers in Nepal to find each other. Workers list themselves, customers call them directly, and no company sits in between. This repository holds the customer website, the customer and worker mobile app, shared TypeScript packages, and a place for database migrations.
 
-The project was first built as KaamSathi, so the repository and the internal `@kaamsathi/*` package names still use that name.
+The project was first built as KaamSathi, and the internal `@kaamsathi/*` package names still use that name.
 
 ## Stack
 
