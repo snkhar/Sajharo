@@ -1,32 +1,8 @@
-import type { City, FigureId, TradeId } from "./trades";
+import type { Job, Listing } from "@/data/types";
+import { nepalDay } from "@/lib/format";
+import { findTrade, type City, type FigureId, type TradeId } from "./trades";
 
-export type Worker = {
-  id: string;
-  name: string;
-  trade: TradeId;
-  city: City;
-  area: string;
-  years: number | null;
-  dailyRate: number;
-  freeToday: boolean;
-  about: string;
-  phone: string;
-  /** Sample numbers are masked and must not become call links. */
-  sample: boolean;
-  figure: FigureId;
-  photoUrl: string | null;
-};
-
-export type Job = {
-  id: string;
-  title: string;
-  people: number;
-  city: City;
-  area: string;
-  when: string;
-  dailyPay: number;
-  mine: boolean;
-};
+export const samplePhone = "98XXXXXXXX";
 
 function worker(
   id: string,
@@ -36,31 +12,32 @@ function worker(
   area: string,
   years: number,
   dailyRate: number,
-  freeToday: boolean,
-  figure: FigureId,
   about: string,
-): Worker {
-  return { id, name, trade, city, area, years, dailyRate, freeToday, figure, about, phone: "98XXXXXXXX", sample: true, photoUrl: null };
+  figure: FigureId = findTrade(trade)?.figure ?? "w1",
+): Listing {
+  return { id, name, trade, city, area, years, dailyRate, available: id !== "amit", about, figure, photoUrl: null, phone: samplePhone };
 }
 
-/** Placeholder people for the preview. Remove when the database is connected. */
-export const sampleWorkers: Worker[] = [
-  worker("rajesh", "Rajesh Shrestha", "plumbing", "Kathmandu", "Baneshwor", 7, 1600, true, "w1", "Leaking taps, bathroom fitting, water tanks and motors. Brings own tools."),
-  worker("sita", "Sita Gurung", "cleaning", "Kathmandu", "Boudha", 4, 1200, true, "w5", "House and office cleaning, and deep cleaning before you move in."),
-  worker("hari", "Hari Tamang", "masonry", "Kathmandu", "Kalanki", 15, 1800, true, "w3", "Brickwork, plaster and tiles. Can bring two helpers for bigger jobs."),
-  worker("dil-bahadur", "Dil Bahadur Magar", "general_labour", "Kathmandu", "Balkhu", 3, 1100, true, "w7", "Loading, unloading, shifting and site work."),
-  worker("amit", "Amit Khadka", "electrical", "Kathmandu", "Chabahil", 6, 1700, false, "w2", "House wiring, switchboards, fans and inverter connections."),
-  worker("suman", "Suman Maharjan", "painting", "Lalitpur", "Patan", 8, 1500, true, "w4", "Inside and outside painting, putty and waterproofing."),
-  worker("kiran", "Kiran Bishwakarma", "carpentry", "Lalitpur", "Jawalakhel", 11, 1800, true, "w6", "Doors, windows, kitchen cabinets and furniture repair."),
-  worker("maya", "Maya Chaudhary", "cleaning", "Bhaktapur", "Suryabinayak", 5, 1200, true, "w8", "Regular home cleaning, mornings or full days."),
-  worker("krishna", "Krishna Prajapati", "masonry", "Bhaktapur", "Dattatraya", 28, 2000, true, "w9", "Traditional brickwork, repairs to old houses, and stone paving."),
-  worker("nabin", "Nabin Thapa", "electrical", "Pokhara", "Lakeside", 5, 1600, true, "w10", "Wiring, lights and water pump repair for homes and hotels."),
+/** Placeholder people, shown only while no database is connected. */
+export const sampleWorkers: Listing[] = [
+  worker("rajesh", "Rajesh Shrestha", "plumbing", "Kathmandu", "Baneshwor", 7, 1600, "Leaking taps, bathroom fitting, water tanks and motors. Brings own tools."),
+  worker("sita", "Sita Gurung", "cleaning", "Kathmandu", "Boudha", 4, 1200, "House and office cleaning, and deep cleaning before you move in."),
+  worker("hari", "Hari Tamang", "masonry", "Kathmandu", "Kalanki", 15, 1800, "Brickwork, plaster and tiles. Can bring two helpers for bigger jobs."),
+  worker("dil-bahadur", "Dil Bahadur Magar", "general_labour", "Kathmandu", "Balkhu", 3, 1100, "Loading, unloading, shifting and site work."),
+  worker("amit", "Amit Khadka", "electrical", "Kathmandu", "Chabahil", 6, 1700, "House wiring, switchboards, fans and inverter connections."),
+  worker("suman", "Suman Maharjan", "painting", "Lalitpur", "Patan", 8, 1500, "Inside and outside painting, putty and waterproofing."),
+  worker("kiran", "Kiran Bishwakarma", "carpentry", "Lalitpur", "Jawalakhel", 11, 1800, "Doors, windows, kitchen cabinets and furniture repair."),
+  worker("maya", "Maya Chaudhary", "cleaning", "Bhaktapur", "Suryabinayak", 5, 1200, "Regular home cleaning, mornings or full days.", "w8"),
+  worker("krishna", "Krishna Prajapati", "masonry", "Bhaktapur", "Dattatraya", 28, 2000, "Traditional brickwork, repairs to old houses, and stone paving.", "w9"),
+  worker("nabin", "Nabin Thapa", "electrical", "Pokhara", "Lakeside", 5, 1600, "Wiring, lights and water pump repair for homes and hotels.", "w10"),
 ];
 
-export const sampleJobs: Job[] = [
-  { id: "cement", title: "Unload two trucks of cement", people: 8, city: "Kathmandu", area: "Kalanki", when: "Tomorrow, 7 am", dailyPay: 1200, mine: false },
-  { id: "flat", title: "Shift a 2-room flat to Patan", people: 4, city: "Kathmandu", area: "Baneshwor", when: "Saturday, 9 am", dailyPay: 1300, mine: false },
-  { id: "rooms", title: "Paint three rooms", people: 2, city: "Lalitpur", area: "Jawalakhel", when: "This week", dailyPay: 1500, mine: false },
-  { id: "wedding", title: "Clean up after a wedding", people: 5, city: "Bhaktapur", area: "Suryabinayak", when: "Sunday, 6 am", dailyPay: 1100, mine: false },
-  { id: "wall", title: "Build a garden wall", people: 3, city: "Pokhara", area: "Lakeside", when: "This week", dailyPay: 1800, mine: false },
-];
+export function sampleJobs(): Job[] {
+  return [
+    { id: "cement", title: "Unload two trucks of cement", people: 8, city: "Kathmandu", area: "Kalanki", date: nepalDay(1), time: "07:00", dailyPay: 1200 },
+    { id: "flat", title: "Shift a 2-room flat to Patan", people: 4, city: "Kathmandu", area: "Baneshwor", date: nepalDay(2), time: "09:00", dailyPay: 1300 },
+    { id: "rooms", title: "Paint three rooms", people: 2, city: "Lalitpur", area: "Jawalakhel", date: nepalDay(3), time: null, dailyPay: 1500 },
+    { id: "hall", title: "Clean up after a wedding", people: 5, city: "Bhaktapur", area: "Suryabinayak", date: nepalDay(4), time: "06:00", dailyPay: 1100 },
+    { id: "wall", title: "Build a garden wall", people: 3, city: "Pokhara", area: "Lakeside", date: nepalDay(6), time: null, dailyPay: 1800 },
+  ];
+}

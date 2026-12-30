@@ -40,7 +40,8 @@ h3 { font-size: 20px; line-height: 1.2; letter-spacing: -0.02em; }
 .page { padding-block: 36px 72px; }
 .dark { background: var(--navy); color: #fff; }
 .tint { background: var(--tint); }
-.tall { min-height: 70vh; }
+main:has(> .tall) { display: flex; flex-direction: column; }
+.tall { flex: 1; min-height: 70vh; }
 .muted { color: var(--muted); }
 .lead { max-width: 54ch; font-size: 18px; }
 .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
@@ -60,6 +61,8 @@ h3 { font-size: 20px; line-height: 1.2; letter-spacing: -0.02em; }
 a.button.quiet:hover, button.button.quiet:hover { border-color: var(--green-deep); color: var(--green-deep); }
 .button.dark-button { background: var(--navy); color: #fff; }
 .button.dark-button:hover { background: var(--navy-raised); }
+.button.danger { background: var(--error); color: #fff; }
+.button:disabled { opacity: 0.6; cursor: default; }
 select, input, textarea {
   width: 100%; min-height: 50px; border: 1.5px solid var(--control-line); border-radius: 12px; padding: 10px 14px; background: #fff; color: var(--ink); font-size: 16px;
 }
@@ -146,6 +149,20 @@ li:nth-child(4n) > .avatar, li:nth-child(4n) .person .avatar { background: #b5e3
 .row-side { flex: 1 1 180px; color: var(--muted); }
 .row-rate { flex: 0 1 150px; }
 .empty { display: grid; justify-items: start; gap: 14px; border: 1px solid var(--line); border-radius: 20px; padding: 28px; background: #fff; font-size: 18px; }
+
+.empty { color: var(--ink); }
+.empty h1 { font-size: clamp(28px, 3.2vw, 40px); }
+.loading { padding-block: 28px; font-size: 18px; }
+
+/* My page */
+.account { display: grid; gap: 40px; }
+.account .heading { margin-bottom: 0; }
+.account section > h2 { margin-bottom: 16px; font-size: 28px; }
+.signed-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.interested { margin-top: 6px; }
+.interested li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; border-top: 1px solid var(--line); padding-block: 9px; }
+.interested a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Worker profile */
 .back { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; }

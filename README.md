@@ -13,7 +13,7 @@ The project was first built as KaamSathi, and the internal `@kaamsathi/*` packag
 | Web | Next.js, React, TypeScript | Next.js 16.4.6, React 19.3.0, TypeScript 5.9 |
 | Mobile | Expo, React Native, TypeScript | Expo SDK 58, React Native 0.88.1, TypeScript 6.0 |
 | Packages | TypeScript | TypeScript 5.9, shared with the web app |
-| Backend | Supabase, PostgreSQL | Prepared only. No project keys are stored here |
+| Backend | Supabase, PostgreSQL | Tables and rules are in `supabase/migrations` |
 | Workspace | npm workspaces | npm 11 on Node.js 24 |
 
 Web and shared packages stay on TypeScript 5.9 because that is the range installed by the Next.js template. The Expo SDK 58 template uses TypeScript 6.0, so the mobile app keeps that compiler. Application code avoids syntax that only one of those compilers understands.
@@ -39,7 +39,8 @@ packages/
   validation/           Small runtime checks
   api/                  Public runtime configuration reader
 supabase/
-  migrations/           PostgreSQL migrations, empty in this phase
+  migrations/           Tables, access rules and photo storage
+  tests/                Checks for the access rules
 ```
 
 ## Setup
@@ -64,12 +65,11 @@ Leave the values empty until real project settings are available. The apps run w
 | Name | Where | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Web | Public project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Web | Public anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Web server only | Privileged key. Never prefix it with `NEXT_PUBLIC_` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Web | Public key. The database rules decide what it can do |
 | `EXPO_PUBLIC_SUPABASE_URL` | Mobile | Public project URL |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Mobile | Public anon key |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Mobile | Public key |
 
-Do not put the service role key in the mobile app, in a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` variable, or in Git.
+The website reads these when it is built, so build again after changing them. Neither app needs a Supabase secret key. Never put one in this repository or in a public variable.
 
 ## Scripts
 
@@ -105,10 +105,11 @@ Windows can develop and bundle the iOS app, but it cannot launch the iOS Simulat
 | Free listing form | `/list-yourself` |
 | Jobs | `/jobs` |
 | Post a job | `/post-a-job` |
+| My page: own listing and jobs | `/account` |
 
 Colours and layout live in `apps/web/src/app/globals.css`. Trades and cities are in `apps/web/src/content/trades.ts`, sample people and jobs are in `apps/web/src/content/samples.ts`, and the worker drawings are in `apps/web/public/workers.svg`.
 
-Until a database is connected, `apps/web/src/components/marketplace.tsx` keeps new listings and jobs in memory. They disappear when the page reloads.
+Pages read and write through one interface in `apps/web/src/data/types.ts`. With the Supabase variables set, `supabase-store.ts` saves everything. Without them the site runs as a preview: `preview-store.ts` uses sample data and forgets changes when the page reloads.
 
 ## Mobile design system
 
@@ -116,25 +117,25 @@ The mobile app reads design presets from `packages/shared/src/design`. Change `a
 
 ## Backend
 
-`supabase/migrations` is reserved for SQL migrations. The Supabase client is not installed in this phase, and no database tables are created. `packages/api` only reports whether the public URL and anon key are present. It never returns the key.
+The database is Supabase (PostgreSQL). Tables, access rules and the photo bucket are in `supabase/migrations`.
 
-## This phase
+- Anyone can see listings and open jobs, and get one worker's phone number at a time.
+- People sign in with Google to list themselves, post a job, or ask for one. They can change only their own rows.
+- Only the customer who posted a job sees which workers asked for it.
 
-Included now:
+To test the rules, start Docker, run `npx supabase start`, and run `npm run test:db` with the URL and keys it prints in `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`.
 
-- npm workspace
-- website in the Sajharo design, on sample data
-- Android and iOS mobile shell
-- shared design system, types, validation, and public config reader
-- environment templates
-- an empty Supabase migrations directory
+### Connect the live project
 
-Not included yet:
+1. Create a Supabase project and apply `supabase/migrations`.
+2. In Google Cloud, create an OAuth client for a web application. Its redirect address is `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. In Supabase, open Authentication, turn on Google, and paste the client ID and secret.
+4. In the URL settings, set the site address to `https://sajharo.com` and allow `https://sajharo.com/**` as a redirect.
+5. Set the two `NEXT_PUBLIC_` values and build the website.
 
-- authentication and profiles
-- job listings, bookings, and search
-- payments
-- the admin dashboard
-- a connected Supabase project
+## Not built yet
 
-The next product phase starts after this foundation is approved.
+- Admin page to check and remove listings, and reports from visitors
+- Reviews
+- The mobile app on the live database
+- Payments, which are left out on purpose while Sajharo is free

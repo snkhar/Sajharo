@@ -3,23 +3,34 @@
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { isCity } from "@/content/trades";
-import { parseAmount } from "@/lib/format";
+import { isPreview, store } from "@/data/client";
+import { nepalDay, parseAmount } from "@/lib/format";
 import { Field, focusFirstError } from "./field";
 import { Figure } from "./figure";
-import { useMarketplace } from "./marketplace";
+import { Loading } from "./load-state";
+import { SignIn, useUser } from "./session";
 import { CityOptions } from "./worker-list";
 
-const emptyDraft = { title: "", people: "", pay: "", city: "Kathmandu", area: "", when: "Tomorrow" };
+const emptyDraft = { title: "", people: "", pay: "", city: "Kathmandu", area: "", date: "", time: "" };
 type Draft = typeof emptyDraft;
 type Errors = Partial<Record<keyof Draft, string>>;
 
 const maxPeople = 50;
 
-export function JobForm() {
+export function JobPage() {
+  const user = useUser();
+  if (user === null) {
+    return <SignIn title="Post a job" reason="Sign in first, so you can see who wants the job and close it when it is filled." />;
+  }
+  return user ? <JobForm /> : <Loading what="the form" />;
+}
+
+function JobForm() {
   const router = useRouter();
-  const { addJob } = useMarketplace();
   const [draft, setDraft] = useState(emptyDraft);
   const [errors, setErrors] = useState<Errors>({});
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   function change(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = event.target;
@@ -27,7 +38,7 @@ export function JobForm() {
     setErrors((current) => ({ ...current, [name]: undefined }));
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const people = parseAmount(draft.people);
     const pay = parseAmount(draft.pay);
@@ -36,14 +47,32 @@ export function JobForm() {
     if (!people || people > maxPeople) found.people = `Write a number from 1 to ${maxPeople}.`;
     if (!pay) found.pay = "Write the pay in numbers.";
     if (!draft.area.trim()) found.area = "Write the area.";
+    if (!draft.date) found.date = "Choose the day.";
+    else if (draft.date < nepalDay()) found.date = "Choose today or a later day.";
     setErrors(found);
     if (!people || !pay || !isCity(draft.city) || Object.keys(found).length > 0) {
       focusFirstError(event.currentTarget, Object.keys(found));
       return;
     }
-    addJob({ title: draft.title.trim(), people, dailyPay: pay, city: draft.city, area: draft.area.trim(), when: draft.when });
-    setDraft(emptyDraft);
-    router.push("/jobs");
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      await store.postJob({
+        title: draft.title.trim(),
+        people,
+        dailyPay: pay,
+        city: draft.city,
+        area: draft.area.trim(),
+        date: draft.date,
+        time: draft.time || null,
+      });
+      setDraft(emptyDraft);
+      router.push("/account");
+    } catch (error) {
+      console.error(error);
+      setSaveFailed(true);
+    }
+    setSaving(false);
   }
 
   return (
@@ -75,17 +104,23 @@ export function JobForm() {
         <Field id="job-area" label="Area or tole" error={errors.area}>
           <input name="area" value={draft.area} onChange={change} placeholder="Kalanki" maxLength={60} />
         </Field>
-        <Field id="job-when" label="When?" wide>
-          <select name="when" value={draft.when} onChange={change}>
-            <option>Today</option>
-            <option>Tomorrow</option>
-            <option>This week</option>
-          </select>
+        <Field id="job-date" label="Which day?" error={errors.date}>
+          <input name="date" type="date" value={draft.date} onChange={change} />
         </Field>
-        <button type="submit" className="button wide">
-          Post this job
+        <Field id="job-time" label="Start time (optional)">
+          <input name="time" type="time" value={draft.time} onChange={change} />
+        </Field>
+        <button type="submit" className="button wide" disabled={saving}>
+          {saving ? "Posting" : "Post this job"}
         </button>
-        <p className="muted wide">This is a preview. Nothing is saved, and your job goes away when you reload the page.</p>
+        {saveFailed ? (
+          <p role="alert" className="error wide">
+            Your job was not posted. Check your internet and try again.
+          </p>
+        ) : null}
+        {isPreview ? (
+          <p className="muted wide">This is a preview. Nothing is saved, and your job goes away when you reload the page.</p>
+        ) : null}
       </form>
     </div>
   );

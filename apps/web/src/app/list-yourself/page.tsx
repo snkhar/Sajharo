@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ListingForm } from "@/components/listing-form";
+import { ListingPage } from "@/components/listing-form";
 
 export const metadata: Metadata = {
   title: "List yourself free",
@@ -10,7 +10,7 @@ export default function ListYourselfPage() {
   return (
     <section className="dark tall">
       <div className="wrap page">
-        <ListingForm />
+        <ListingPage />
       </div>
     </section>
   );

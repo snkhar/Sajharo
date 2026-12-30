@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { cities, findTrade, isCity, trades, type City } from "@/content/trades";
-import type { Worker } from "@/content/samples";
+import { store } from "@/data/client";
+import type { Worker } from "@/data/types";
+import { useLoad } from "@/data/use-load";
 import { rupees } from "@/lib/format";
 import { Avatar } from "./figure";
-import { useMarketplace } from "./marketplace";
+import { LoadFailed, Loading } from "./load-state";
 
 const defaultCity: City = "Kathmandu";
 
@@ -50,12 +52,27 @@ export function HeroSearch() {
 }
 
 function Status({ worker }: { worker: Worker }) {
-  return <span className={worker.freeToday ? "free" : "busy"}>{worker.freeToday ? "Free today" : "Busy today"}</span>;
+  return <span className={worker.available ? "free" : "busy"}>{worker.available ? "Free for work" : "Busy now"}</span>;
 }
 
-export function FreeToday() {
-  const { workers } = useMarketplace();
-  const free = workers.filter((worker) => worker.freeToday && worker.city === defaultCity).slice(0, 4);
+export function FreeWorkers() {
+  const { data: free, failed, reload } = useLoad("free", () => store.listWorkers({ city: defaultCity, availableOnly: true, limit: 4 }));
+  if (failed) {
+    return <LoadFailed what="workers" retry={reload} />;
+  }
+  if (!free) {
+    return <Loading what="workers" />;
+  }
+  if (free.length === 0) {
+    return (
+      <div className="empty">
+        <p>Nobody has listed themselves in {defaultCity} yet. Be the first.</p>
+        <Link href="/list-yourself" className="button">
+          List yourself free
+        </Link>
+      </div>
+    );
+  }
   return (
     <ul className="cards">
       {free.map((worker) => (
@@ -89,14 +106,15 @@ export function FreeToday() {
 
 export function WorkerSearch() {
   const params = useSearchParams();
-  const { workers } = useMarketplace();
   const [freeOnly, setFreeOnly] = useState(false);
   const trade = findTrade(params.get("trade"));
   const cityParam = params.get("city");
   const city = isCity(cityParam) ? cityParam : defaultCity;
-  const found = workers.filter(
-    (worker) => worker.city === city && (!trade || worker.trade === trade.id) && (!freeOnly || worker.freeToday),
-  );
+  const {
+    data: found,
+    failed,
+    reload,
+  } = useLoad([city, trade?.id, freeOnly].join(), () => store.listWorkers({ city, trade: trade?.id, availableOnly: freeOnly }));
 
   function show(next: { trade?: string; city?: string }) {
     const query = new URLSearchParams({ city: next.city ?? city });
@@ -127,10 +145,14 @@ export function WorkerSearch() {
         </label>
         <label className="check">
           <input type="checkbox" checked={freeOnly} onChange={(event) => setFreeOnly(event.target.checked)} />
-          Free today only
+          Free for work only
         </label>
       </div>
-      {found.length > 0 ? (
+      {failed ? (
+        <LoadFailed what="workers" retry={reload} />
+      ) : !found ? (
+        <Loading what="workers" />
+      ) : found.length > 0 ? (
         <ul className="rows">
           {found.map((worker) => (
             <li key={worker.id} className="row">

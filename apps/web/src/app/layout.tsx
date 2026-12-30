@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Mukta } from "next/font/google";
 import { brand } from "@kaamsathi/shared";
-import { MarketplaceProvider } from "@/components/marketplace";
+import { SessionProvider } from "@/components/session";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
 
@@ -17,11 +17,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${mukta.variable}`}>
       <body>
-        <MarketplaceProvider>
+        <SessionProvider>
           <SiteHeader />
           <main>{children}</main>
           <SiteFooter />
-        </MarketplaceProvider>
+        </SessionProvider>
       </body>
     </html>
   );

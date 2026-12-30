@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { brand } from "@kaamsathi/shared";
+import { isPreview } from "@/data/client";
 
 const links = [
   { href: "/workers", label: "Find workers" },
   { href: "/jobs", label: "Jobs" },
   { href: "/post-a-job", label: "Post a job" },
+  { href: "/account", label: "My page" },
 ] as const;
 
 function Logo() {
@@ -57,7 +59,9 @@ export function SiteFooter() {
           <p lang="ne">काम छ? कामदार यहीँ छन्।</p>
         </div>
         <NavLinks label="Footer" />
-        <p className="preview-note">Preview. The people, rates and jobs shown are samples, and nothing you add is saved yet.</p>
+        {isPreview ? (
+          <p className="preview-note">Preview. The people, rates and jobs shown are samples, and nothing you add is saved yet.</p>
+        ) : null}
       </div>
     </footer>
   );

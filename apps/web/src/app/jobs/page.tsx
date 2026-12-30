@@ -4,7 +4,7 @@ import { JobList } from "@/components/job-list";
 
 export const metadata: Metadata = {
   title: "Jobs",
-  description: "Daily work near you. Choose a job and send the customer your number.",
+  description: "Daily work near you. Choose a job and tell the customer you want it.",
 };
 
 export default function JobsPage() {

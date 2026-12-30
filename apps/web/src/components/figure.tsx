@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element -- photos are local previews (blob: URLs) that next/image cannot optimise */
+/* eslint-disable @next/next/no-img-element -- photos are already small, and new ones are blob: URLs that next/image cannot load */
 import type { FigureId } from "@/content/trades";
-import type { Worker } from "@/content/samples";
+import type { Worker } from "@/data/types";
 
 type FigureProps = {
   figure: FigureId;

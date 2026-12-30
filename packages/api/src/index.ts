@@ -6,9 +6,9 @@ const SUPABASE_URL_ENV_KEYS = [
   "EXPO_PUBLIC_SUPABASE_URL",
 ] as const;
 
-const SUPABASE_ANON_KEY_ENV_KEYS = [
-  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-  "EXPO_PUBLIC_SUPABASE_ANON_KEY",
+const SUPABASE_KEY_ENV_KEYS = [
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
 ] as const;
 
 function readFirst(
@@ -30,9 +30,9 @@ export function readPublicRuntimeConfig(
   env: Record<string, string | undefined>,
 ): PublicRuntimeConfig {
   const url = readFirst(env, SUPABASE_URL_ENV_KEYS);
-  const anonKey = readFirst(env, SUPABASE_ANON_KEY_ENV_KEYS);
+  const publishableKey = readFirst(env, SUPABASE_KEY_ENV_KEYS);
 
   return {
-    supabaseConfigured: isHttpsUrl(url) && isNonEmptyString(anonKey),
+    supabaseConfigured: isHttpsUrl(url) && isNonEmptyString(publishableKey),
   };
 }

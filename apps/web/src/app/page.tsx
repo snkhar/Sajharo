@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CrewScene, Figure } from "@/components/figure";
 import { JobList } from "@/components/job-list";
-import { FreeToday, HeroSearch } from "@/components/worker-list";
+import { FreeWorkers, HeroSearch } from "@/components/worker-list";
 import { trades } from "@/content/trades";
 
 const steps = [
@@ -57,12 +57,12 @@ export default function Home() {
       <section className="tint">
         <div className="wrap band">
           <div className="heading">
-            <h2>Free to work today in Kathmandu</h2>
+            <h2>Free for work in Kathmandu</h2>
             <Link href="/workers" className="button quiet">
               See everyone
             </Link>
           </div>
-          <FreeToday />
+          <FreeWorkers />
         </div>
       </section>
 
@@ -71,7 +71,7 @@ export default function Home() {
           <div className="heading">
             <div>
               <h2>Jobs looking for people</h2>
-              <p className="muted">Workers who want a job send the customer their number.</p>
+              <p className="muted">Workers who want a job tell the customer, who picks and calls.</p>
             </div>
             <Link href="/post-a-job" className="button quiet">
               Post a job

@@ -15,7 +15,8 @@
     "dev:web": "npm run dev -w @kaamsathi/web",
     "dev:mobile": "npm run start -w @kaamsathi/mobile",
     "lint": "npm run lint -w @kaamsathi/web",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:db": "node --test supabase/tests/rules.test.mjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3"
