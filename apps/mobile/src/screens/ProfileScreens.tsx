@@ -251,7 +251,7 @@ export function HelpScreen(_props: HelpProps) {
       </Surface>
       <Surface>
         <AppText weight="bold">{copy.profile.emailLabel}</AppText>
-        <AppText>hello@kaamsathi.com</AppText>
+        <AppText>hello@sajharo.com</AppText>
       </Surface>
       <Surface>
         <AppText weight="bold">{copy.profile.flowsTitle}</AppText>

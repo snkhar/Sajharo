@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
     "@kaamsathi/types",
     "@kaamsathi/validation",
   ],
+  // Pages from the earlier site, before workers and customers dealt with each other directly.
+  async redirects() {
+    return [
+      { source: "/home-services", destination: "/workers", permanent: true },
+      { source: "/daily-wage-labour", destination: "/post-a-job", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

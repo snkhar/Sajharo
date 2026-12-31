@@ -23,7 +23,7 @@
     "demoPreview": "Demo preview",
     "selected": "Selected",
     "tapToUse": "Tap to use",
-    "brand": "KaamSathi"
+    "brand": "Sajharo"
   },
   "locations": {
     "kathmandu": "Kathmandu",
@@ -35,9 +35,9 @@
     "greeting": "Namaste",
     "partner": "Your trusted partner for every job around {place}.",
     "search": "Search home services",
-    "assigned": "PLATFORM ASSIGNED",
+    "assigned": "WORKERS COME TO YOU",
     "labourTitle": "Daily Wage Labour",
-    "labourBody": "Tell us the job. KaamSathi arranges and sends the workers.",
+    "labourBody": "Say what you need. Workers who want the job contact you.",
     "choose": "YOU CHOOSE",
     "servicesTitle": "Home Services",
     "servicesBody": "Browse sample profiles and pick a specialist yourself.",
@@ -52,13 +52,13 @@
     "langNe": "नेपाली"
   },
   "labour": {
-    "title": "Request a crew",
-    "body": "KaamSathi arranges and sends the workers. You describe the job. You do not browse or choose individual workers.",
+    "title": "Post a daily-wage job",
+    "body": "Say what work you have, how many people you need and what day. Workers who want it contact you, and you choose who comes.",
     "note": "Nothing in this form is saved or sent.",
     "category": "Work category",
     "workers": "Number of workers",
     "location": "Work location",
-    "locationPlaceholder": "Where should the crew go?",
+    "locationPlaceholder": "Where is the work?",
     "date": "Required date",
     "datePlaceholder": "YYYY-MM-DD",
     "time": "Starting time",
@@ -69,11 +69,11 @@
     "hoursUnit": "hours",
     "daysUnit": "days",
     "notes": "Additional instructions",
-    "notesPlaceholder": "Optional notes for the crew",
+    "notesPlaceholder": "Optional notes for the workers",
     "customPlaceholder": "Describe the work",
-    "submit": "Preview labour request",
-    "edit": "Edit request",
-    "preview": "Demo only. KaamSathi would arrange {workers} worker(s) for {label} in {place}, starting {date} at {time} for {duration} {unit}. No request was sent.",
+    "submit": "Preview job post",
+    "edit": "Edit job",
+    "preview": "Demo only. Workers near {place} would see your job for {workers} worker(s), {label}, starting {date} at {time} for {duration} {unit}. Nothing was posted.",
     "errors": {
       "category": "Choose a work category.",
       "custom": "Describe the custom work in at least 3 characters.",
@@ -96,7 +96,7 @@
   },
   "explore": {
     "title": "Home services",
-    "body": "Choose a sample specialist. This flow does not assign a daily-wage crew.",
+    "body": "Choose a sample specialist and contact them yourself.",
     "search": "Search services or profiles",
     "filters": "Filters",
     "filtersDetail": "Demo filters only.",
@@ -108,7 +108,7 @@
     "noProfiles": "No sample profiles match these filters.",
     "missingCategory": "That sample category is not available.",
     "visitIncludes": "What a visit can include",
-    "detailNote": "Home-service preview. Daily-wage labour uses a separate request and does not show these profiles.",
+    "detailNote": "Home-service preview. To hire several people for a day, post a daily-wage job instead.",
     "detailProfiles": "Demo data only.",
     "noCategoryProfile": "No sample profile is attached to this category yet.",
     "missingProfile": "That sample profile is not available.",
@@ -174,7 +174,7 @@
       "skills": ["Pipe fitting", "Leak repair", "Bathroom fixtures"],
       "price": "Pricing is not live yet",
       "availability": "Availability is not connected yet",
-      "summary": "Sample home-service profile for plumbing. This person is not a verified KaamSathi professional."
+      "summary": "Sample home-service profile for plumbing. This person is not a verified Sajharo professional."
     },
     "sita": {
       "role": "Cleaner",
@@ -182,7 +182,7 @@
       "skills": ["Home cleaning", "Kitchen detail", "Move-out clean"],
       "price": "Pricing is not live yet",
       "availability": "Availability is not connected yet",
-      "summary": "Sample home-service profile for cleaning. This person is not a verified KaamSathi professional."
+      "summary": "Sample home-service profile for cleaning. This person is not a verified Sajharo professional."
     },
     "amit": {
       "role": "Electrician",
@@ -190,12 +190,12 @@
       "skills": ["Wiring", "Switch repair", "Light installation"],
       "price": "Pricing is not live yet",
       "availability": "Availability is not connected yet",
-      "summary": "Sample home-service profile for electrical work. This person is not a verified KaamSathi professional."
+      "summary": "Sample home-service profile for electrical work. This person is not a verified Sajharo professional."
     }
   },
   "requests": {
     "title": "My requests",
-    "note": "Sample booking history. These requests were not sent to KaamSathi.",
+    "note": "Sample booking history. These requests were not sent to Sajharo.",
     "empty": "No sample requests in this view.",
     "missing": "That sample request is not available.",
     "detailNote": "Status tracking uses sample data only.",
@@ -212,8 +212,8 @@
     "labourActive": {
       "title": "Construction labour",
       "when": "12 Dec 2026 · 08:00 · 4 workers",
-      "summary": "Demo active request. KaamSathi would arrange the crew. No worker profiles were selected.",
-      "steps": ["Preview created", "KaamSathi reviewing the job", "Crew arranged", "Work finished"]
+      "summary": "Demo active job. Workers who want it would contact you, and you choose who comes.",
+      "steps": ["Job posted", "Workers contacting you", "Worker chosen", "Work finished"]
     },
     "homeActive": {
       "title": "Plumbing · sample profile",
@@ -230,7 +230,7 @@
     "labourCancelled": {
       "title": "Event helpers",
       "when": "20 Nov 2026 · 16:00 · 6 workers",
-      "summary": "Demo cancelled request. No crew was sent.",
+      "summary": "Demo cancelled job. No workers were booked.",
       "steps": ["Preview created", "Cancelled in sample data"]
     }
   },
@@ -239,8 +239,8 @@
     "note": "Illustrative messages. Nothing here was delivered by a live service.",
     "n1": {
       "time": "Today",
-      "title": "Sample crew update",
-      "body": "A daily-wage preview would show here when KaamSathi assigns a crew."
+      "title": "Sample job update",
+      "body": "You would see a message here when a worker wants your daily-wage job."
     },
     "n2": {
       "time": "Yesterday",
@@ -295,21 +295,21 @@
     "call": "Call",
     "emailLabel": "Email",
     "flowsTitle": "Daily wage and home services",
-    "flowsBody": "Daily-wage customers request a crew. Home-service customers choose a sample profile. The two flows stay separate."
+    "flowsBody": "For daily-wage work, post a job and workers contact you. For home services, choose a profile and contact the worker."
   },
   "settings": {
     "intro": "Language, appearance, and preview preferences for this phone.",
     "language": "Language",
     "languageDetail": "English or Nepali. The app updates immediately.",
     "appearance": "Appearance",
-    "appearanceDetail": "Light uses KaamSathi Premium Light. Dark uses KaamSathi Futuristic.",
+    "appearanceDetail": "Choose a light or dark look.",
     "light": "Light",
     "dark": "Dark",
     "system": "System",
     "systemDetail": "Follows the appearance of this phone.",
     "notifications": "Notification preferences",
-    "aboutTitle": "About KaamSathi",
-    "aboutBody": "KaamSathi arranges daily-wage crews and shows sample profiles for home services. This customer app is a preview. Sign-in, payments, and live booking are not connected.",
+    "aboutTitle": "About Sajharo",
+    "aboutBody": "Sajharo is a free place for workers and customers to find each other. They deal with each other directly, with no company in between. This app is a preview. Sign-in and live listings are not connected.",
     "version": "App version {version}",
     "workerTitle": "Worker app",
     "workerDetail": "Open the separate demo workspace for workers."
@@ -349,11 +349,11 @@
       "overall": "Overall availability",
       "updated": "Last update {time}",
       "dailyTitle": "Daily Wage Labour",
-      "dailyBody": "Away means you are not offered new crew assignments.",
+      "dailyBody": "Away means customers see that you are not free for daily-wage work.",
       "homeTitle": "Home Services",
       "homeBody": "Away means you are not offered new home-service visits.",
       "current": "Current job",
-      "noCurrent": "No job is assigned or in progress.",
+      "noCurrent": "No job is confirmed or in progress.",
       "openJob": "Open job"
     },
     "availability": {
@@ -369,7 +369,7 @@
     "status": {
       "pending": "Pending",
       "accepted": "Accepted",
-      "assigned": "Assigned",
+      "assigned": "Confirmed",
       "in_progress": "In progress",
       "completed": "Completed",
       "cancelled": "Cancelled",
@@ -411,12 +411,12 @@
       "rejected": "Rejected in this preview. Your availability was not changed."
     },
     "jobs": {
-      "title": "Assigned jobs",
-      "note": "Accepted, assigned, and in-progress jobs stay here.",
+      "title": "Confirmed jobs",
+      "note": "Accepted, confirmed, and in-progress jobs stay here.",
       "empty": "No active jobs.",
       "history": "Work history",
       "historyEmpty": "No finished or closed jobs.",
-      "assign": "Mark assigned",
+      "assign": "Mark confirmed",
       "start": "Start work",
       "complete": "Mark completed",
       "cancel": "Cancel job",
@@ -434,7 +434,7 @@
     },
     "profile": {
       "title": "Worker profile",
-      "demo": "Demo worker. This is not a verified KaamSathi account.",
+      "demo": "Demo worker. This is not a verified Sajharo account.",
       "personal": "Personal details",
       "skills": "Skills and categories",
       "verification": "Verification status",

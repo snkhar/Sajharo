@@ -1,50 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { activeDesign, brand, toCssVariables } from "@kaamsathi/shared";
-import { fontStacks } from "@/design/assets";
-import { buildResponsiveCss } from "@/design/responsive";
+import { Anek_Devanagari } from "next/font/google";
+import { brand } from "@kaamsathi/shared";
+import { SessionProvider } from "@/components/session";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const geist = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-});
-
-const themeStyle = toCssVariables(activeDesign, {
-  fontSans: fontStacks[activeDesign.typography.fontFamily],
-});
+/** One family for both scripts, so English and Nepali text match. */
+const anek = Anek_Devanagari({ variable: "--font-anek", subsets: ["latin", "devanagari"] });
 
 export const metadata: Metadata = {
-  title: {
-    default: brand.name,
-    template: `%s · ${brand.name}`,
-  },
-  description: brand.tagline,
+  title: { default: `${brand.name}: ${brand.tagline}`, template: `%s · ${brand.name}` },
+  description: "Plumbers, masons, painters and helpers near you list themselves for free. Call them directly, with no commission.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      data-preset={activeDesign.id}
-      data-mode={activeDesign.mode}
-      data-motion={activeDesign.motion.enabled ? "true" : "false"}
-      className={`${inter.variable} ${geist.variable} ${jakarta.variable} h-full antialiased`}
-      style={themeStyle}
-    >
-      <body className="min-h-full">
-        <style>{buildResponsiveCss(activeDesign)}</style>
-        {children}
+    <html lang="en" className={anek.variable}>
+      <body>
+        <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
   );
