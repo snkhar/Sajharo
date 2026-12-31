@@ -107,7 +107,7 @@ Windows can develop and bundle the iOS app, but it cannot launch the iOS Simulat
 | Post a job | `/post-a-job` |
 | My page: own listing and jobs | `/account` |
 
-Colours and layout live in `apps/web/src/app/globals.css`. Trades and cities are in `apps/web/src/content/trades.ts`, sample people and jobs are in `apps/web/src/content/samples.ts`, and the worker drawings are in `apps/web/public/workers.svg`.
+Colours and layout live in `apps/web/src/app/globals.css`. Trades and cities are in `apps/web/src/content/trades.ts`, and sample people and jobs are in `apps/web/src/content/samples.ts`. Icons come from `lucide-react`. The photos in `apps/web/public/photos` are generated stand-ins from the first design, to be replaced with real ones before launch.
 
 Pages read and write through one interface in `apps/web/src/data/types.ts`. With the Supabase variables set, `supabase-store.ts` saves everything. Without them the site runs as a preview: `preview-store.ts` uses sample data and forgets changes when the page reloads.
 

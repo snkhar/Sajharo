@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- photos are already small, and new ones are blob: URLs that next/image cannot load */
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
@@ -7,12 +6,12 @@ import { findTrade, isCity, trades } from "@/content/trades";
 import { isPreview, store } from "@/data/client";
 import type { Listing, User } from "@/data/types";
 import { useLoad } from "@/data/use-load";
-import { parseAmount, parseMobile, rupees } from "@/lib/format";
+import { parseAmount, parseMobile } from "@/lib/format";
 import { shrinkPhoto } from "@/lib/photo";
 import { Field, focusFirstError } from "./field";
-import { Figure } from "./figure";
 import { LoadFailed, Loading } from "./load-state";
 import { SignIn, useUser } from "./session";
+import { WorkerCard } from "./worker-card";
 import { CityOptions, TradeOptions } from "./worker-list";
 
 const maxYears = 70;
@@ -61,7 +60,7 @@ function ListingForm({ user, listing }: { user: User; listing: Listing | null })
   const [saveFailed, setSaveFailed] = useState(false);
   const trade = findTrade(draft.trade) ?? trades[0];
   const rate = parseAmount(draft.rate);
-  const photoUrl = photo?.url ?? listing?.photoUrl;
+  const photoUrl = photo?.url ?? listing?.photoUrl ?? null;
 
   useEffect(() => () => {
     if (photo) URL.revokeObjectURL(photo.url);
@@ -130,16 +129,19 @@ function ListingForm({ user, listing }: { user: User; listing: Listing | null })
       <div className="form-intro">
         <h1>{listing ? "Change your listing" : "List yourself free"}</h1>
         <p className="lead">Customers will see this and call you. You set your own daily rate.</p>
-        <div className="listing-preview">
-          <p>Your listing will look like this</p>
-          <strong className="listing-name">{draft.name || "Your name"}</strong>
-          <p>
-            {trade.name}, {draft.area ? `${draft.area}, ` : ""}
-            {draft.city}
-          </p>
-          <strong>{rate ? `${rupees(rate)} per day` : "Your daily rate"}</strong>
-          {photoUrl ? <img src={photoUrl} alt="Your photo" /> : <Figure figure={trade.figure} viewBox="0 0 200 150" />}
-        </div>
+        <p className="preview-label">Your listing will look like this</p>
+        <WorkerCard
+          worker={{
+            name: draft.name || "Your name",
+            trade: trade.id,
+            city: isCity(draft.city) ? draft.city : "Kathmandu",
+            area: draft.area,
+            years: parseAmount(draft.years),
+            dailyRate: rate ?? 0,
+            available: listing?.available ?? true,
+            photoUrl,
+          }}
+        />
       </div>
       <form className="panel" onSubmit={submit} noValidate>
         <Field id="listing-name" label="Your name" error={errors.name}>

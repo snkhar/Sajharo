@@ -1,5 +1,4 @@
 import { sampleJobs, sampleWorkers } from "@/content/samples";
-import { findTrade } from "@/content/trades";
 import type { Listing, PostedJob, Store, User } from "./types";
 
 export const previewUser: User = { id: "preview", email: null };
@@ -36,8 +35,7 @@ export function createPreviewStore(): Store {
     async saveListing(_user, { photo, ...input }) {
       const current = workers.find((worker) => worker.id === myId);
       const photoUrl = photo === undefined ? (current?.photoUrl ?? null) : photo && URL.createObjectURL(photo);
-      const figure = findTrade(input.trade)?.figure ?? "w1";
-      const listing = { ...input, id: myId, available: current?.available ?? true, figure, photoUrl };
+      const listing = { ...input, id: myId, available: current?.available ?? true, photoUrl };
       workers = [listing, ...workers.filter((worker) => worker.id !== myId)];
       return myId;
     },

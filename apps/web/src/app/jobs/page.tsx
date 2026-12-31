@@ -12,7 +12,10 @@ export default function JobsPage() {
     <section className="tint tall">
       <div className="wrap page">
         <div className="heading">
-          <h1>Jobs looking for people</h1>
+          <div>
+            <h1>Jobs looking for people</h1>
+            <p className="muted">List yourself once, then ask for any job. The customer picks and calls.</p>
+          </div>
           <Link href="/post-a-job" className="button">
             Post a job
           </Link>

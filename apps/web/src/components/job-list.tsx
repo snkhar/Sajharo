@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDays, Check, MapPin, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { store } from "@/data/client";
@@ -12,21 +13,26 @@ import { useUser } from "./session";
 export function JobSummary({ job }: { job: Job }) {
   return (
     <>
-      <div className="person">
-        <p className="count">
-          <strong>{job.people}</strong> {job.people === 1 ? "person" : "people"}
+      <div className="split">
+        <span className="tag">
+          <CalendarDays size={16} aria-hidden="true" />
+          {formatWhen(job.date, job.time)}
+        </span>
+        <span className="meta">
+          <Users size={16} aria-hidden="true" />
+          {job.people} {job.people === 1 ? "person" : "people"}
+        </span>
+      </div>
+      <div>
+        <h3>{job.title}</h3>
+        <p className="meta">
+          <MapPin size={16} aria-hidden="true" />
+          {job.area}, {job.city}
         </p>
-        <div>
-          <h3>{job.title}</h3>
-          <p>
-            {job.area}, {job.city}
-          </p>
-        </div>
       </div>
-      <div className="split ruled">
-        <span>{formatWhen(job.date, job.time)}</span>
-        <strong>{rupees(job.dailyPay)} a day</strong>
-      </div>
+      <p>
+        <strong className="rate">{rupees(job.dailyPay)}</strong> a day each
+      </p>
     </>
   );
 }
@@ -79,22 +85,23 @@ export function JobList({ limit }: { limit?: number }) {
           <li key={job.id} className="card">
             <JobSummary job={job} />
             {board.mine.has(job.id) ? (
-              <Link href="/account" className="button quiet">
+              <Link href="/account" className="button quiet small">
                 Your job: see who wants it
               </Link>
             ) : listing ? (
               <button
                 type="button"
-                className={requested ? "button quiet" : "button"}
+                className={requested ? "button quiet small" : "button small"}
                 aria-pressed={requested}
                 disabled={busyJob === job.id}
                 onClick={() => toggle(job.id, listing.id, requested)}
               >
+                {requested ? <Check size={16} aria-hidden="true" /> : null}
                 {requested ? "You asked for this job" : "I want this job"}
               </button>
             ) : (
-              <Link href="/list-yourself" className="button">
-                List yourself to get this job
+              <Link href="/list-yourself" className="button quiet small">
+                List yourself to ask for it
               </Link>
             )}
             {problem === job.id ? (

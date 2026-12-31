@@ -1,12 +1,13 @@
 "use client";
 
+import { CalendarCheck, PhoneCall, Users } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { isCity } from "@/content/trades";
 import { isPreview, store } from "@/data/client";
 import { nepalDay, parseAmount } from "@/lib/format";
 import { Field, focusFirstError } from "./field";
-import { Figure } from "./figure";
 import { Loading } from "./load-state";
 import { SignIn, useUser } from "./session";
 import { CityOptions } from "./worker-list";
@@ -80,10 +81,22 @@ function JobForm() {
       <div className="form-intro">
         <h1>Post a job</h1>
         <p className="lead">Workers near you will see it. You talk to them and choose who comes.</p>
-        <div className="trio" aria-hidden="true">
-          <Figure figure="w7" />
-          <Figure figure="w3" />
-          <Figure figure="w5" />
+        <ul className="points">
+          <li>
+            <Users size={20} aria-hidden="true" />
+            Ask for one person or up to {maxPeople}.
+          </li>
+          <li>
+            <CalendarCheck size={20} aria-hidden="true" />
+            Workers who want the job show up on My page.
+          </li>
+          <li>
+            <PhoneCall size={20} aria-hidden="true" />
+            Call the ones you like and agree on the details.
+          </li>
+        </ul>
+        <div className="form-photo">
+          <Image src="/photos/shifting.jpg" alt="A worker loading a box into a van" fill sizes="(max-width: 860px) 100vw, 500px" />
         </div>
       </div>
       <form className="panel" onSubmit={submit} noValidate>

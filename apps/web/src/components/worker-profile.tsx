@@ -1,6 +1,6 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- photos are already small, and new ones are blob: URLs that next/image cannot load */
 
+import { ArrowLeft, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -9,8 +9,9 @@ import { findTrade } from "@/content/trades";
 import { store } from "@/data/client";
 import { useLoad } from "@/data/use-load";
 import { rupees } from "@/lib/format";
-import { Figure } from "./figure";
 import { LoadFailed, Loading } from "./load-state";
+import { TradeIcon } from "./trade-icon";
+import { Status, WorkerPhoto } from "./worker-card";
 
 function PhoneNumber({ workerId }: { workerId: string }) {
   const [phone, setPhone] = useState<string | null>(null);
@@ -39,6 +40,7 @@ function PhoneNumber({ workerId }: { workerId: string }) {
   return (
     <>
       <button type="button" className="button" onClick={show} disabled={state === "loading"}>
+        <Phone size={20} aria-hidden="true" />
         Show phone number
       </button>
       {state === "failed" ? (
@@ -75,30 +77,31 @@ export function WorkerProfile() {
   return (
     <>
       <Link href={`/workers?city=${worker.city}`} className="back">
+        <ArrowLeft size={18} aria-hidden="true" />
         Back to workers
       </Link>
       <div className="profile">
-        <div className="portrait">
-          {worker.photoUrl ? <img src={worker.photoUrl} alt={worker.name} /> : <Figure figure={worker.figure} />}
-        </div>
+        <WorkerPhoto worker={worker} className="portrait" />
         <div className="profile-body">
+          <Status available={worker.available} />
           <h1>{worker.name}</h1>
-          <p className="lead">
-            {findTrade(worker.trade)?.name}, {worker.area}, {worker.city}
+          <p className="kind large">
+            <TradeIcon trade={worker.trade} size={20} />
+            {findTrade(worker.trade)?.name}
+          </p>
+          <p className="meta">
+            <MapPin size={18} aria-hidden="true" />
+            {worker.area}, {worker.city}
           </p>
           {worker.about ? <p>{worker.about}</p> : null}
           <dl className="facts">
             <div>
-              <dt>per day</dt>
+              <dt>a day</dt>
               <dd>{rupees(worker.dailyRate)}</dd>
             </div>
             <div>
-              <dt>experience</dt>
-              <dd>{worker.years ? `${worker.years} years` : "Not added"}</dd>
-            </div>
-            <div>
-              <dt>status</dt>
-              <dd className={worker.available ? "free" : "busy"}>{worker.available ? "Free for work" : "Busy now"}</dd>
+              <dt>of work</dt>
+              <dd>{worker.years ? `${worker.years} ${worker.years === 1 ? "year" : "years"}` : "Years not added"}</dd>
             </div>
           </dl>
           <PhoneNumber key={worker.id} workerId={worker.id} />

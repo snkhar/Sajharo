@@ -1,4 +1,4 @@
-import type { City, FigureId, TradeId } from "@/content/trades";
+import type { City, TradeId } from "@/content/trades";
 
 export type Worker = {
   id: string;
@@ -10,7 +10,6 @@ export type Worker = {
   dailyRate: number;
   available: boolean;
   about: string;
-  figure: FigureId;
   photoUrl: string | null;
 };
 
@@ -31,7 +30,7 @@ export type Listing = Worker & { phone: string };
 
 export type ListingInput = Pick<Worker, "name" | "trade" | "city" | "area" | "years" | "dailyRate" | "about"> & {
   phone: string;
-  /** A new photo, null to use the drawing, or undefined to keep the current one. */
+  /** A new photo, null to show initials, or undefined to keep the current one. */
   photo: Blob | null | undefined;
 };
 

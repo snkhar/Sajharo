@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { findTrade, type City, type TradeId } from "@/content/trades";
+import type { City, TradeId } from "@/content/trades";
 import { nepalDay } from "@/lib/format";
 import type { Job, Store, Worker } from "./types";
 
@@ -49,7 +49,6 @@ export function createSupabaseStore(client: SupabaseClient): Store {
       dailyRate: row.daily_rate,
       available: row.available,
       about: row.about,
-      figure: findTrade(row.trade)?.figure ?? "w1",
       photoUrl: row.photo_path ? photos.getPublicUrl(row.photo_path).data.publicUrl : null,
     };
   }

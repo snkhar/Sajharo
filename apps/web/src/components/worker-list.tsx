@@ -1,16 +1,15 @@
 "use client";
 
+import { MapPin, Search } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { cities, findTrade, isCity, trades, type City } from "@/content/trades";
 import { store } from "@/data/client";
-import type { Worker } from "@/data/types";
 import { useLoad } from "@/data/use-load";
-import { rupees } from "@/lib/format";
-import { Avatar } from "./figure";
 import { LoadFailed, Loading } from "./load-state";
+import { WorkerCard } from "./worker-card";
 
 const defaultCity: City = "Kathmandu";
 
@@ -38,21 +37,23 @@ export function CityOptions() {
 export function HeroSearch() {
   return (
     <Form action="/workers" className="search">
-      <select name="trade" aria-label="Type of work" defaultValue="">
-        <TradeOptions any />
-      </select>
-      <select name="city" aria-label="City" defaultValue={defaultCity}>
-        <CityOptions />
-      </select>
+      <label>
+        <Search size={20} aria-hidden="true" />
+        <select name="trade" aria-label="Type of work" defaultValue="">
+          <TradeOptions any />
+        </select>
+      </label>
+      <label>
+        <MapPin size={20} aria-hidden="true" />
+        <select name="city" aria-label="City" defaultValue={defaultCity}>
+          <CityOptions />
+        </select>
+      </label>
       <button type="submit" className="button">
         Find workers
       </button>
     </Form>
   );
-}
-
-function Status({ worker }: { worker: Worker }) {
-  return <span className={worker.available ? "free" : "busy"}>{worker.available ? "Free for work" : "Busy now"}</span>;
 }
 
 export function FreeWorkers() {
@@ -74,30 +75,10 @@ export function FreeWorkers() {
     );
   }
   return (
-    <ul className="cards">
+    <ul className="cards four">
       {free.map((worker) => (
-        <li key={worker.id} className="card">
-          <div className="person">
-            <Avatar worker={worker} />
-            <div>
-              <h3>
-                <Link href={`/workers/${worker.id}`}>{worker.name}</Link>
-              </h3>
-              <p>{findTrade(worker.trade)?.name}</p>
-              <p>
-                {worker.area}, {worker.city}
-              </p>
-            </div>
-          </div>
-          <div className="split">
-            <span>
-              <strong className="rate">{rupees(worker.dailyRate)}</strong> per day
-            </span>
-            <Status worker={worker} />
-          </div>
-          <Link href={`/workers/${worker.id}`} className="button" aria-label={`See and call ${worker.name}`}>
-            See and call
-          </Link>
+        <li key={worker.id}>
+          <WorkerCard worker={worker} href={`/workers/${worker.id}`} />
         </li>
       ))}
     </ul>
@@ -153,28 +134,10 @@ export function WorkerSearch() {
       ) : !found ? (
         <Loading what="workers" />
       ) : found.length > 0 ? (
-        <ul className="rows">
+        <ul className="cards">
           {found.map((worker) => (
-            <li key={worker.id} className="row">
-              <Avatar worker={worker} />
-              <div className="row-main">
-                <h2>
-                  <Link href={`/workers/${worker.id}`}>{worker.name}</Link>
-                </h2>
-                <p>
-                  {findTrade(worker.trade)?.name}, {worker.area}
-                </p>
-              </div>
-              <div className="row-side">
-                <p>{worker.years ? `${worker.years} years of experience` : "New on Sajharo"}</p>
-                <Status worker={worker} />
-              </div>
-              <p className="row-rate">
-                <strong className="rate">{rupees(worker.dailyRate)}</strong> per day
-              </p>
-              <Link href={`/workers/${worker.id}`} className="button" aria-label={`See and call ${worker.name}`}>
-                See and call
-              </Link>
+            <li key={worker.id}>
+              <WorkerCard worker={worker} href={`/workers/${worker.id}`} />
             </li>
           ))}
         </ul>

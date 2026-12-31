@@ -7,10 +7,10 @@ import { store, supabase } from "@/data/client";
 import type { Listing, PostedJob, User } from "@/data/types";
 import { useLoad } from "@/data/use-load";
 import { rupees } from "@/lib/format";
-import { Avatar } from "./figure";
 import { JobSummary } from "./job-list";
 import { LoadFailed, Loading } from "./load-state";
 import { SignIn, useUser } from "./session";
+import { WorkerPhoto } from "./worker-card";
 
 /** Runs one change at a time, then refreshes the page's data. */
 function useChange(done: () => void) {
@@ -120,7 +120,7 @@ function MyListing({ user, listing, reload }: { user: User; listing: Listing; re
 
   return (
     <div className="row">
-      <Avatar worker={listing} />
+      <WorkerPhoto worker={listing} className="avatar" />
       <div className="row-main">
         <h3>
           <Link href={`/workers/${listing.id}`}>{listing.name}</Link>
@@ -129,7 +129,7 @@ function MyListing({ user, listing, reload }: { user: User; listing: Listing; re
           {findTrade(listing.trade)?.name}, {listing.area}, {listing.city}
         </p>
         <p>
-          {rupees(listing.dailyRate)} per day, {listing.phone}
+          {rupees(listing.dailyRate)} a day, {listing.phone}
         </p>
       </div>
       <label className="check">
@@ -177,7 +177,7 @@ function MyJob({ job, reload }: { job: PostedJob; reload: () => void }) {
             {job.interested.map((worker) => (
               <li key={worker.id}>
                 <Link href={`/workers/${worker.id}`}>{worker.name}</Link>
-                <span>{rupees(worker.dailyRate)} per day</span>
+                <span>{rupees(worker.dailyRate)} a day</span>
               </li>
             ))}
           </ul>
@@ -186,7 +186,7 @@ function MyJob({ job, reload }: { job: PostedJob; reload: () => void }) {
         <p className="muted">Nobody has asked for this job yet.</p>
       )}
       {job.closed ? (
-        <p className="button quiet">Closed</p>
+        <p className="muted">Closed</p>
       ) : (
         <button type="button" className="button quiet" disabled={busy} onClick={() => run(() => store.closeJob(job.id))}>
           Close this job
