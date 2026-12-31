@@ -1,17 +1,11 @@
 import { ArrowRight, BadgePercent, Handshake, PhoneCall, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { HeroSlider } from "@/components/hero-slider";
 import { JobList } from "@/components/job-list";
 import { TradeIcon } from "@/components/trade-icon";
 import { FreeWorkers, HeroSearch } from "@/components/worker-list";
-import { trades, type TradeId } from "@/content/trades";
-
-const heroPhotos: { trade: TradeId; alt: string }[] = [
-  { trade: "plumbing", alt: "A plumber tightening a pipe under a sink" },
-  { trade: "carpentry", alt: "A carpenter planing a plank" },
-  { trade: "cleaning", alt: "A cleaner wiping a kitchen counter" },
-  { trade: "electrical", alt: "An electrician wiring a wall socket" },
-];
+import { trades } from "@/content/trades";
 
 const steps = [
   { icon: Search, title: "Find a worker", body: "Choose the work and your city." },
@@ -22,30 +16,14 @@ const steps = [
 export default function Home() {
   return (
     <>
-      <section className="dark hero-band">
-        <div className="wrap hero">
-          <div>
-            <h1>
-              Find a worker near you. <span>Call them directly.</span>
-            </h1>
-            <p className="lead">Plumbers, masons, painters and helpers in your city, with their own daily rate and phone number.</p>
-            <HeroSearch />
-            <p className="promise">
-              <BadgePercent size={20} aria-hidden="true" />
-              Free to use, with no commission and no company in between.
-            </p>
-          </div>
-          <ul className="mosaic">
-            {heroPhotos.map(({ trade, alt }) => (
-              <li key={trade}>
-                <Image src={`/photos/${trade}.jpg`} alt={alt} fill sizes="(max-width: 860px) 45vw, 280px" priority />
-                <span>
-                  <TradeIcon trade={trade} size={16} />
-                  {trades.find((item) => item.id === trade)?.name}
-                </span>
-              </li>
-            ))}
-          </ul>
+      <section className="dark">
+        <HeroSlider />
+        <div className="wrap hero-search">
+          <HeroSearch />
+          <p className="promise">
+            <BadgePercent size={20} aria-hidden="true" />
+            Free to use, with no commission and no company in between.
+          </p>
         </div>
       </section>
 
