@@ -120,3 +120,42 @@ test("photos go only into the owner's folder, and only as JPEG", async () => {
   assert.equal((await fetch(bucket(worker).getPublicUrl(`${worker.id}/a.jpg`).data.publicUrl)).status, 200);
   assert.ifError((await bucket(worker).remove([`${worker.id}/a.jpg`])).error);
 });
+
+test("only admins can use the admin functions", async () => {
+  for (const { client } of [{ client: visitor }, stranger]) {
+    assert.ok((await client.rpc("admin_overview")).error);
+    assert.ok((await client.rpc("admin_list")).error);
+    assert.ok((await client.rpc("admin_add", { email: "a@example.com" })).error);
+    assert.ok((await client.from("admins").select()).error);
+    assert.ok((await client.from("admins").insert({ user_id: stranger.id })).error);
+    assert.ok((await client.from("slides").insert({ photo_path: "/x.jpg", heading: "Hello", button_label: "Go", button_href: "/jobs" })).error);
+  }
+  await stranger.client.from("slides").delete().neq("heading", "");
+  assert.equal((await visitor.from("slides").select()).data.length, 3);
+});
+
+test("admins hide a listing, and its owner cannot undo that", async () => {
+  const boss = await signUp("boss");
+  const { data: worker2 } = await stranger.client.rpc("save_listing", { ...listing, phone: "9800000009" });
+  assert.ifError((await visitor.rpc("report_worker", { worker: worker2, reason: "fake", note: "Nobody answers" })).error);
+  assert.equal((await boss.client.from("worker_reports").select()).data.length, 0);
+
+  assert.ifError((await admin.from("admins").insert({ user_id: boss.id })).error);
+  assert.equal((await boss.client.from("worker_reports").select()).data.length, 1);
+  assert.equal((await boss.client.rpc("admin_overview")).data.openReports, 1);
+
+  assert.ok((await stranger.client.from("workers").update({ verified: true }).eq("id", worker2)).error);
+  assert.ifError((await boss.client.rpc("admin_set_worker", { worker: worker2, hidden: true, verified: true })).error);
+  assert.equal((await visitor.from("workers").select().eq("id", worker2)).data.length, 0);
+  assert.equal((await visitor.rpc("worker_phone", { worker: worker2 })).data, null);
+  assert.ok((await stranger.client.from("workers").update({ hidden: false }).eq("id", worker2)).error);
+
+  await stranger.client.rpc("save_listing", { ...listing, phone: "9800000008" });
+  const { data: seen } = await boss.client.from("workers").select("hidden, verified").eq("id", worker2).single();
+  assert.deepEqual(seen, { hidden: true, verified: false });
+
+  assert.equal((await boss.client.rpc("admin_add", { email: "nobody@example.com" })).data, false);
+  assert.ok((await boss.client.rpc("admin_remove", { person: boss.id })).error);
+  assert.ifError((await boss.client.from("workers").delete().eq("id", worker2)).error);
+  assert.equal((await boss.client.from("worker_reports").select()).data.length, 0);
+});

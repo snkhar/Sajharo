@@ -10,8 +10,9 @@ import { store } from "@/data/client";
 import { useLoad } from "@/data/use-load";
 import { rupees } from "@/lib/format";
 import { LoadFailed, Loading } from "./load-state";
+import { ReportWorker } from "./report-worker";
 import { TradeIcon } from "./trade-icon";
-import { Status, WorkerPhoto } from "./worker-card";
+import { CheckedBadge, Status, WorkerPhoto } from "./worker-card";
 
 function PhoneNumber({ workerId }: { workerId: string }) {
   const [phone, setPhone] = useState<string | null>(null);
@@ -83,7 +84,10 @@ export function WorkerProfile() {
       <div className="profile">
         <WorkerPhoto worker={worker} className="portrait" />
         <div className="profile-body">
-          <Status available={worker.available} />
+          <p className="marks">
+            <Status available={worker.available} />
+            {worker.verified ? <CheckedBadge /> : null}
+          </p>
           <h1>{worker.name}</h1>
           <p className="kind large">
             <TradeIcon trade={worker.trade} size={20} />
@@ -106,6 +110,7 @@ export function WorkerProfile() {
           </dl>
           <PhoneNumber key={worker.id} workerId={worker.id} />
           <p className="muted">Agree on the price before work starts, and pay after the work is done.</p>
+          <ReportWorker key={`report-${worker.id}`} workerId={worker.id} />
         </div>
       </div>
     </>

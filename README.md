@@ -106,6 +106,7 @@ Windows can develop and bundle the iOS app, but it cannot launch the iOS Simulat
 | Jobs | `/jobs` |
 | Post a job | `/post-a-job` |
 | My page: own listing and jobs | `/account` |
+| Admin panel: slider, workers, jobs, reports, admins | `/admin` |
 
 Colours and layout live in `apps/web/src/app/globals.css`. Trades and cities are in `apps/web/src/content/trades.ts`, and sample people and jobs are in `apps/web/src/content/samples.ts`. Icons come from `lucide-react`. The photos in `apps/web/public/photos` are generated stand-ins from the first design, to be replaced with real ones before launch.
 
@@ -122,6 +123,7 @@ The database is Supabase (PostgreSQL). Tables, access rules and the photo bucket
 - Anyone can see listings and open jobs, and get one worker's phone number at a time.
 - People sign in with Google to list themselves, post a job, or ask for one. They can change only their own rows.
 - Only the customer who posted a job sees which workers asked for it.
+- Admins edit the home page slider, check, hide or remove listings and jobs, and answer reports. The database checks that they are admins on every change.
 
 To test the rules, start Docker, run `npx supabase start`, and run `npm run test:db` with the URL and keys it prints in `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`.
 
@@ -132,10 +134,15 @@ To test the rules, start Docker, run `npx supabase start`, and run `npm run test
 3. In Supabase, open Authentication, turn on Google, and paste the client ID and secret.
 4. In the URL settings, set the site address to `https://sajharo.com` and allow `https://sajharo.com/**` as a redirect.
 5. Set the two `NEXT_PUBLIC_` values and build the website.
+6. Sign in once on the website, then make yourself the first admin in the Supabase SQL editor. After that, add others from the panel.
+
+   ```sql
+   insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
+   ```
 
 ## Not built yet
 
-- Admin page to check and remove listings, and reports from visitors
+- Editing trades and cities from the admin panel, blocking an account, and a log of admin changes
 - Reviews
 - The mobile app on the live database
 - Payments, which are left out on purpose while Sajharo is free

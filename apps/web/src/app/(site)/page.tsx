@@ -6,6 +6,7 @@ import { JobList } from "@/components/job-list";
 import { TradeIcon } from "@/components/trade-icon";
 import { FreeWorkers, HeroSearch } from "@/components/worker-list";
 import { trades } from "@/content/trades";
+import { initialSlides } from "@/data/initial-slides";
 
 const steps = [
   { icon: Search, title: "Find a worker", body: "Choose the work and your city." },
@@ -13,22 +14,21 @@ const steps = [
   { icon: Handshake, title: "Pay them directly", body: "Pay when the work is done. Sajharo takes no cut." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const slides = await initialSlides();
   return (
     <>
-      <section className="dark">
-        <HeroSlider />
-        <div className="wrap hero-search">
-          <HeroSearch />
-          <p className="promise">
-            <BadgePercent size={20} aria-hidden="true" />
-            Free to use, with no commission and no company in between.
-          </p>
-        </div>
-      </section>
+      <HeroSlider initial={slides} />
 
       <section className="tint">
         <div className="wrap">
+          <div className="start">
+            <HeroSearch />
+            <p className="promise">
+              <BadgePercent size={20} aria-hidden="true" />
+              Free to use, with no commission and no company in between.
+            </p>
+          </div>
           <h2 className="sr-only">Choose the work you need</h2>
           <ul className="tiles">
             {trades.map((trade) => (

@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- photos are already small, and new ones are blob: URLs that next/image cannot load */
-import { BriefcaseBusiness, MapPin, Phone } from "lucide-react";
+import { BadgeCheck, BriefcaseBusiness, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { findTrade } from "@/content/trades";
 import type { Worker } from "@/data/types";
@@ -27,6 +27,16 @@ export function Status({ available }: { available: boolean }) {
   return <span className={available ? "status free" : "status"}>{available ? "Free for work" : "Busy now"}</span>;
 }
 
+/** Shown after an admin has called the number and spoken to the worker. */
+export function CheckedBadge() {
+  return (
+    <span className="tag">
+      <BadgeCheck size={16} aria-hidden="true" />
+      Checked by Sajharo
+    </span>
+  );
+}
+
 type CardProps = {
   worker: Omit<Worker, "id" | "about">;
   /** Left out in the form's preview, where there is no page to open yet. */
@@ -45,7 +55,10 @@ export function WorkerCard({ worker, href }: CardProps) {
           <TradeIcon trade={worker.trade} size={16} />
           {findTrade(worker.trade)?.name}
         </p>
-        <h3>{href ? <Link href={href}>{worker.name}</Link> : worker.name}</h3>
+        <h3>
+          {href ? <Link href={href}>{worker.name}</Link> : worker.name}
+          {worker.verified ? <BadgeCheck size={20} className="checked" role="img" aria-label="Checked by Sajharo" /> : null}
+        </h3>
         <p className="meta">
           <MapPin size={16} aria-hidden="true" />
           {[worker.area, worker.city].filter(Boolean).join(", ")}

@@ -1,10 +1,8 @@
-const longestSide = 900;
-
 /**
  * Makes a phone photo small enough to upload on a slow connection. Redrawing it
  * also drops hidden details such as where the photo was taken.
  */
-export async function shrinkPhoto(file: File): Promise<Blob> {
+export async function shrinkPhoto(file: File, longestSide = 900): Promise<Blob> {
   const image = await createImageBitmap(file);
   const scale = Math.min(1, longestSide / Math.max(image.width, image.height));
   const canvas = document.createElement("canvas");

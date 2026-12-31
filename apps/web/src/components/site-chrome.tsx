@@ -43,7 +43,7 @@ const footerGroups: { title: string; links: NavItem[] }[] = [
 ];
 
 /** Two people, one above and one below, who together make an S. */
-function Logo() {
+export function Logo() {
   return (
     <Link href="/" className="logo" aria-label={`${brand.name} home`}>
       <svg viewBox="0 0 40 40" aria-hidden="true">

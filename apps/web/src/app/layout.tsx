@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Anek_Devanagari } from "next/font/google";
 import { brand } from "@kaamsathi/shared";
 import { SessionProvider } from "@/components/session";
-import { Dock, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
 
 /** One family for both scripts, so English and Nepali text match. */
@@ -17,12 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={anek.variable}>
       <body>
-        <SessionProvider>
-          <SiteHeader />
-          <main>{children}</main>
-          <SiteFooter />
-          <Dock />
-        </SessionProvider>
+        <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
   );

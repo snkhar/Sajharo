@@ -1,10 +1,12 @@
 "use client";
 
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { findTrade } from "@/content/trades";
 import { store, supabase } from "@/data/client";
 import type { Listing, PostedJob, User } from "@/data/types";
+import { useChange } from "@/data/use-change";
 import { useLoad } from "@/data/use-load";
 import { rupees } from "@/lib/format";
 import { JobSummary } from "./job-list";
@@ -12,39 +14,12 @@ import { LoadFailed, Loading } from "./load-state";
 import { SignIn, useUser } from "./session";
 import { WorkerPhoto } from "./worker-card";
 
-/** Runs one change at a time, then refreshes the page's data. */
-function useChange(done: () => void) {
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  async function run(change: () => Promise<void>): Promise<boolean> {
-    setBusy(true);
-    setFailed(false);
-    try {
-      await change();
-      done();
-      return true;
-    } catch (error) {
-      console.error(error);
-      setFailed(true);
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
-  const problem = failed ? (
-    <p role="alert" className="error">
-      That did not work. Check your internet and try again.
-    </p>
-  ) : null;
-  return { busy, run, problem };
-}
-
 export function AccountPage() {
   const user = useUser();
   const { data, failed, reload } = useLoad(user ? `account:${user.id}` : null, async () => {
     if (!user) return null;
-    const [listing, jobs] = await Promise.all([store.myListing(user), store.myJobs(user)]);
-    return { listing, jobs };
+    const [listing, jobs, isAdmin] = await Promise.all([store.myListing(user), store.myJobs(user), store.admin.isAdmin()]);
+    return { listing, jobs, isAdmin };
   });
 
   if (user === null) {
@@ -60,6 +35,12 @@ export function AccountPage() {
     <div className="account">
       <div className="heading">
         <h1>My page</h1>
+        {data.isAdmin ? (
+          <Link href="/admin" className="button quiet small">
+            <ShieldCheck size={18} aria-hidden="true" />
+            Admin panel
+          </Link>
+        ) : null}
         {supabase ? (
           <p className="signed-in">
             <span className="muted">{user.email}</span>
@@ -131,6 +112,7 @@ function MyListing({ user, listing, reload }: { user: User; listing: Listing; re
         <p>
           {rupees(listing.dailyRate)} a day, {listing.phone}
         </p>
+        {listing.hidden ? <p className="error">Sajharo has hidden this listing, so customers cannot see it.</p> : null}
       </div>
       <label className="check">
         <input

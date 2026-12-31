@@ -140,6 +140,7 @@ function ListingForm({ user, listing }: { user: User; listing: Listing | null })
             dailyRate: rate ?? 0,
             available: listing?.available ?? true,
             photoUrl,
+            verified: false,
           }}
         />
       </div>

@@ -1,34 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { City, TradeId } from "@/content/trades";
 import { nepalDay } from "@/lib/format";
-import type { Job, Store, Worker } from "./types";
+import { createSupabaseAdmin } from "./supabase-admin";
+import { toJob, workerColumns, jobColumns, workerReader, slideReader, slideColumns, type JobRow, type SlideRow, type WorkerRow } from "./supabase-rows";
+import type { Store } from "./types";
 
-type WorkerRow = {
-  id: string;
-  name: string;
-  trade: TradeId;
-  city: City;
-  area: string;
-  years: number | null;
-  daily_rate: number;
-  available: boolean;
-  about: string;
-  photo_path: string | null;
-};
-
-type JobRow = {
-  id: string;
-  title: string;
-  people: number;
-  city: City;
-  area: string;
-  work_date: string;
-  start_time: string | null;
-  daily_pay: number;
-};
-
-const workerColumns = "id, name, trade, city, area, years, daily_rate, available, about, photo_path";
-const jobColumns = "id, title, people, city, area, work_date, start_time, daily_pay";
 const photoBucket = "worker-photos";
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** Postgres code for a row that already exists. */
@@ -38,33 +13,8 @@ const pageSize = 100;
 export function createSupabaseStore(client: SupabaseClient): Store {
   const photos = client.storage.from(photoBucket);
 
-  function toWorker(row: WorkerRow): Worker {
-    return {
-      id: row.id,
-      name: row.name,
-      trade: row.trade,
-      city: row.city,
-      area: row.area,
-      years: row.years,
-      dailyRate: row.daily_rate,
-      available: row.available,
-      about: row.about,
-      photoUrl: row.photo_path ? photos.getPublicUrl(row.photo_path).data.publicUrl : null,
-    };
-  }
-
-  function toJob(row: JobRow): Job {
-    return {
-      id: row.id,
-      title: row.title,
-      people: row.people,
-      city: row.city,
-      area: row.area,
-      date: row.work_date,
-      time: row.start_time,
-      dailyPay: row.daily_pay,
-    };
-  }
+  const toWorker = workerReader(client);
+  const toSlide = slideReader(client);
 
   async function phoneOf(workerId: string): Promise<string | null> {
     const { data } = await client.rpc("worker_phone", { worker: workerId }).throwOnError();
@@ -78,7 +28,7 @@ export function createSupabaseStore(client: SupabaseClient): Store {
 
   return {
     async listWorkers({ city, trade, availableOnly, limit = pageSize }) {
-      let query = client.from("workers").select(workerColumns).eq("city", city);
+      let query = client.from("workers").select(workerColumns).eq("hidden", false).eq("city", city);
       if (trade) query = query.eq("trade", trade);
       if (availableOnly) query = query.eq("available", true);
       const { data } = await query
@@ -105,6 +55,7 @@ export function createSupabaseStore(client: SupabaseClient): Store {
         .from("jobs")
         .select(jobColumns)
         .eq("closed", false)
+        .eq("hidden", false)
         .gte("work_date", nepalDay())
         .order("work_date")
         .order("created_at", { ascending: false })
@@ -128,8 +79,8 @@ export function createSupabaseStore(client: SupabaseClient): Store {
     },
 
     async myListing(user) {
-      const { data } = await client.from("workers").select(workerColumns).eq("owner_id", user.id).maybeSingle<WorkerRow>().throwOnError();
-      return data && { ...toWorker(data), phone: (await phoneOf(data.id)) ?? "" };
+      const { data } = await client.from("workers").select(`${workerColumns}, hidden`).eq("owner_id", user.id).maybeSingle<WorkerRow & { hidden: boolean }>().throwOnError();
+      return data && { ...toWorker(data), hidden: data.hidden, phone: (await phoneOf(data.id)) ?? "" };
     },
 
     async saveListing(user, input) {
@@ -198,9 +149,9 @@ export function createSupabaseStore(client: SupabaseClient): Store {
         .eq("owner_id", user.id)
         .order("created_at", { ascending: false })
         .limit(pageSize)
-        .overrideTypes<(JobRow & { closed: boolean; job_requests: { workers: WorkerRow }[] })[], { merge: false }>()
+        .overrideTypes<(JobRow & { closed: boolean; job_requests: { workers: WorkerRow | null }[] })[], { merge: false }>()
         .throwOnError();
-      return data.map((row) => ({ ...toJob(row), closed: row.closed, interested: row.job_requests.map((item) => toWorker(item.workers)) }));
+      return data.map((row) => ({ ...toJob(row), closed: row.closed, interested: row.job_requests.flatMap((item) => (item.workers ? toWorker(item.workers) : [])) }));
     },
 
     async requestJob(jobId, workerId) {
@@ -211,5 +162,16 @@ export function createSupabaseStore(client: SupabaseClient): Store {
     async withdrawRequest(jobId, workerId) {
       await client.from("job_requests").delete().eq("job_id", jobId).eq("worker_id", workerId).throwOnError();
     },
+
+    async slides() {
+      const { data } = await client.from("slides").select(slideColumns).eq("visible", true).order("position").overrideTypes<SlideRow[], { merge: false }>().throwOnError();
+      return data.map(toSlide);
+    },
+
+    async reportWorker(workerId, reason, note) {
+      await client.rpc("report_worker", { worker: workerId, reason, note }).throwOnError();
+    },
+
+    admin: createSupabaseAdmin(client),
   };
 }
